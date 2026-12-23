@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Verdant Relic — Druidic GPS Foraging &amp; Artifact Hunt</title>
+  <title>Verdant Relic</title>
 
   <link href="https://cdn.jsdelivr.net/npm/daisyui@5.8.3/daisyui.css" rel="stylesheet" type="text/css" />
   <link href="https://cdn.jsdelivr.net/npm/daisyui@5.8.3/themes.css" rel="stylesheet" type="text/css" />
@@ -15,107 +15,85 @@
   <style>
     :root {
       --bg-forest: #06110e;
-      --panel-glass: rgba(10, 26, 22, 0.9);
+      --panel-glass: rgba(10, 26, 22, 0.92);
       --border-moss: rgba(52, 211, 153, 0.26);
     }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: var(--bg-forest);
-      color: #e2f1ec;
-      touch-action: manipulation;
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: var(--bg-forest); color: #e2f1ec; touch-action: manipulation;
     }
-    #map {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      z-index: 1;
-      background: #071310;
-    }
-    .leaflet-tile-pane {
-      filter: invert(92%) hue-rotate(128deg) saturate(140%) brightness(84%) contrast(106%);
-    }
+    #map { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 1; background: #071310; }
+    .leaflet-tile-pane { filter: invert(92%) hue-rotate(128deg) saturate(140%) brightness(84%) contrast(106%); }
     .leaflet-control-attribution {
-      background: rgba(6, 17, 14, 0.75) !important;
-      color: rgba(167, 243, 208, 0.65) !important;
-      font-size: 9px !important;
-      padding: 1px 5px !important;
-      margin-bottom: calc(4.4rem + env(safe-area-inset-bottom)) !important;
+      background: rgba(6, 17, 14, 0.78) !important; color: rgba(167, 243, 208, 0.7) !important;
+      font-size: 9px !important; padding: 1px 5px !important;
+      margin-bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important;
     }
     .leaflet-control-attribution a { color: #34d399 !important; }
     .safe-top { top: max(0.5rem, env(safe-area-inset-top)); }
     .safe-bottom { bottom: max(0.5rem, env(safe-area-inset-bottom)); }
-
     .glass-botanical {
-      background: var(--panel-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: var(--panel-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-moss);
     }
-
     @keyframes pulseBeacon {
       0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
       70% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(52, 211, 153, 0); }
       100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
     }
     .player-beacon {
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      background: #10b981;
-      border: 3px solid #ecfdf5;
+      width: 18px; height: 18px; border-radius: 9999px; background: #10b981; border: 3px solid #ecfdf5;
       animation: pulseBeacon 2s infinite;
     }
+    .node-wrap { display: flex; flex-direction: column; align-items: center; pointer-events: auto; }
     .node-marker {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 9999px;
-      background: rgba(6, 17, 14, 0.94);
-      transition: transform 0.15s ease;
+      display: flex; align-items: center; justify-content: center; border-radius: 9999px;
+      background: rgba(6, 17, 14, 0.95); transition: transform 0.15s ease;
     }
-    .node-marker.in-range { transform: scale(1.22); }
+    .node-marker.in-range { transform: scale(1.18); }
     .node-marker.selected { outline: 2px solid #fef08a; outline-offset: 2px; }
+    .node-label {
+      margin-top: 2px; padding: 0 4px; border-radius: 4px; font-size: 9px; font-weight: 700;
+      white-space: nowrap; background: rgba(6, 17, 14, 0.88); color: #ecfdf5;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
   </style>
 </head>
 <body class="select-none">
-
   <div id="map"></div>
 
-  <!-- RESPONSIVE TOP HUD (2 compact rows on mobile, single bar on desktop) -->
+  <!-- TOP HUD -->
   <header class="fixed safe-top left-2.5 right-2.5 z-20 flex flex-col gap-1.5 pointer-events-none">
-    <div class="glass-botanical rounded-2xl px-3 py-2 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 pointer-events-auto">
+    <div class="glass-botanical rounded-2xl px-3 py-2 shadow-xl flex flex-col gap-1.5 pointer-events-auto">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 min-w-0">
           <span class="font-black tracking-tight text-sm text-emerald-300 whitespace-nowrap">
             VERDANT<span class="text-amber-400">RELIC</span>
           </span>
-          <span id="weather-pill" class="badge badge-xs bg-emerald-950/90 border-emerald-500/40 text-emerald-200 whitespace-nowrap">
-            Clear • 1.0x
-          </span>
+          <select id="lang-select" onchange="setLanguage(this.value)" class="select select-xs bg-black/50 border-emerald-500/30 text-emerald-100 h-6 min-h-0 px-1.5 font-bold">
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="de">DE</option>
+          </select>
         </div>
 
         <label class="flex items-center gap-1.5 cursor-pointer bg-black/45 px-2 py-1 rounded-xl border border-amber-400/35 shrink-0">
-          <span class="text-[11px] font-bold text-amber-300">Sim Walk</span>
+          <span id="lbl-sim" class="text-[11px] font-bold text-amber-300">Sim Walk</span>
           <input id="toggle-sim-walk" type="checkbox" class="toggle toggle-warning toggle-xs" />
         </label>
       </div>
 
-      <div class="flex items-center justify-between sm:justify-end gap-2 text-[11px] font-mono">
+      <div class="flex items-center justify-between gap-1.5 text-[11px] font-mono">
         <div class="flex items-center gap-1 bg-black/35 px-2 py-0.5 rounded-lg border border-emerald-500/20">
-          <span class="text-amber-400">Walked</span>
+          <span class="text-amber-400" id="lbl-walked">Walked</span>
           <span id="hud-dist" class="font-bold text-white">0.00 km</span>
         </div>
         <div class="flex items-center gap-1 bg-black/35 px-2 py-0.5 rounded-lg border border-emerald-500/20">
-          <span class="text-emerald-400">Relics</span>
+          <span class="text-emerald-400" id="lbl-relics">Relics</span>
           <span id="hud-relics" class="font-bold text-white">0/8</span>
         </div>
         <div class="flex items-center gap-1 bg-black/35 px-2 py-0.5 rounded-lg border border-emerald-500/20">
-          <span class="text-sky-300">Nodes</span>
+          <span class="text-sky-300" id="lbl-nodes">Spots</span>
           <span id="hud-nodes" class="font-bold text-white">0</span>
         </div>
       </div>
@@ -124,125 +102,168 @@
     <div class="flex items-center justify-between gap-2 px-0.5">
       <div class="flex items-center gap-1.5 flex-wrap pointer-events-auto">
         <div id="buff-pill" class="glass-botanical rounded-full px-3 py-1 text-[11px] font-medium text-purple-200 hidden">
-          <span id="buff-text">No active elixir</span>
+          <span id="buff-text"></span>
         </div>
-        <div id="sim-pill" class="rounded-full px-2.5 py-1 text-[11px] font-semibold bg-amber-500/20 border border-amber-400/50 text-amber-200 hidden">
-          Sim Walk ON: tap map to step
+        <div id="nav-pill" class="rounded-full px-2.5 py-1 text-[11px] font-semibold bg-sky-500/20 border border-sky-400/50 text-sky-200 hidden">
+          <span id="nav-pill-text"></span>
         </div>
       </div>
       <div class="ml-auto flex items-center gap-1.5 pointer-events-auto shrink-0">
-        <button onclick="scanAdditionalCells()" id="btn-reseed" class="btn btn-xs glass-botanical text-emerald-200 hover:border-emerald-400 min-h-8">
-          Expand Area
-        </button>
-        <button onclick="centerOnPlayer()" class="btn btn-xs glass-botanical text-amber-300 hover:border-amber-400 min-h-8">
-          Center
-        </button>
+        <button onclick="scanAdditionalCells()" id="btn-reseed" class="btn btn-xs glass-botanical text-emerald-200 min-h-8">Expand</button>
+        <button onclick="centerOnPlayer()" id="btn-center" class="btn btn-xs glass-botanical text-amber-300 min-h-8">Center</button>
       </div>
     </div>
   </header>
 
-  <!-- FLOATING HARVEST CARD -->
+  <!-- FLOATING NODE CARD -->
   <div id="harvest-card" class="fixed left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-20 hidden glass-botanical rounded-2xl p-3.5 shadow-2xl" style="bottom: calc(4.8rem + env(safe-area-inset-bottom));">
     <div class="flex items-start gap-3">
-      <div id="hc-icon" class="w-16 h-16 rounded-xl bg-black/45 border border-emerald-500/30 flex items-center justify-center shrink-0"></div>
+      <div id="hc-icon" class="w-14 h-14 rounded-xl bg-black/45 border border-emerald-500/30 flex items-center justify-center shrink-0"></div>
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between gap-1">
-          <span id="hc-rarity" class="badge badge-xs font-bold uppercase">COMMON</span>
-          <button onclick="closeHarvestCard()" class="btn btn-ghost btn-xs h-6 min-h-0 px-1.5 text-emerald-300">?</button>
+          <div class="flex items-center gap-1.5">
+            <span id="hc-rarity" class="badge badge-xs font-bold uppercase"></span>
+            <span id="hc-kind" class="text-[10px] font-bold uppercase text-emerald-300/80"></span>
+          </div>
+          <button onclick="closeHarvestCard()" class="btn btn-ghost btn-xs h-6 min-h-0 px-1.5 text-emerald-300">✕</button>
         </div>
-        <h3 id="hc-name" class="font-black text-base text-white truncate mt-0.5">Dew Cap</h3>
-        <p id="hc-desc" class="text-xs text-emerald-100/75 line-clamp-2 mt-0.5">Walkable path specimen.</p>
-        <div class="flex items-center gap-3 mt-1.5 font-mono text-[11px] text-amber-300">
-          <span id="hc-dist">18m away</span>
-          <span id="hc-meta">Purity: 92%</span>
+        <h3 id="hc-name" class="font-black text-base text-white truncate mt-0.5"></h3>
+        <p id="hc-role" class="text-[11px] text-emerald-100/80 mt-0.5"></p>
+        <div class="flex items-center gap-3 mt-1 font-mono text-[11px] text-amber-300">
+          <span id="hc-dist"></span>
+          <span id="hc-meta"></span>
         </div>
       </div>
     </div>
-    <div class="flex gap-2 mt-3">
-      <button id="btn-step-sim" onclick="stepSimTowardSelected()" class="btn btn-sm flex-1 min-h-10 font-bold bg-emerald-900/90 hover:bg-emerald-800 text-emerald-100 border border-emerald-400/40 hidden">
-        Walk Here (Sim)
-      </button>
-      <button id="btn-harvest" onclick="harvestSelectedNode()" class="btn btn-sm flex-1 min-h-10 font-black tracking-wide bg-amber-500 hover:bg-amber-400 text-slate-950 border-none">
-        HARVEST
-      </button>
+
+    <div class="flex flex-wrap gap-1.5 mt-3">
+      <button id="btn-nav-toggle" onclick="toggleNavigationToSelected()" class="btn btn-sm flex-1 min-h-9 font-bold bg-sky-900/70 hover:bg-sky-800 text-sky-100 border border-sky-400/40"></button>
+      <a id="btn-ext-maps" target="_blank" rel="noopener" class="btn btn-sm min-h-9 font-bold bg-emerald-950/80 text-emerald-200 border border-emerald-500/30">Maps</a>
+      <button id="btn-step-sim" onclick="stepSimTowardSelected()" class="btn btn-sm min-h-9 font-bold bg-amber-900/70 text-amber-200 border border-amber-400/40 hidden"></button>
     </div>
+    <button id="btn-harvest" onclick="harvestSelectedNode()" class="btn btn-sm w-full mt-1.5 min-h-10 font-black tracking-wide bg-amber-500 hover:bg-amber-400 text-slate-950 border-none"></button>
   </div>
 
-  <!-- BOTTOM DOCK -->
-  <nav class="fixed safe-bottom left-2.5 right-2.5 z-20 glass-botanical rounded-2xl p-1 grid grid-cols-3 gap-1 shadow-2xl">
-    <button id="nav-radar" onclick="switchView('radar')" class="btn btn-sm min-h-11 bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-bold">
-      Radar
-    </button>
-    <button id="nav-satchel" onclick="switchView('satchel')" class="btn btn-sm min-h-11 btn-ghost text-emerald-100/80 font-bold">
-      Satchel (<span id="nav-satchel-count">0</span>)
-    </button>
-    <button id="nav-alchemy" onclick="switchView('alchemy')" class="btn btn-sm min-h-11 btn-ghost text-emerald-100/80 font-bold">
-      Alchemy &amp; Relics
-    </button>
+  <!-- 4-TAB BOTTOM DOCK -->
+  <nav class="fixed safe-bottom left-2.5 right-2.5 z-20 glass-botanical rounded-2xl p-1 grid grid-cols-4 gap-1 shadow-2xl">
+    <button onclick="switchView('radar')" class="btn btn-sm min-h-11 bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-bold text-xs" id="tab-radar">Radar</button>
+    <button onclick="switchView('satchel')" class="btn btn-sm min-h-11 btn-ghost text-emerald-100/80 font-bold text-xs" id="tab-satchel">Bag (<span id="nav-satchel-count">0</span>)</button>
+    <button onclick="switchView('alchemy')" class="btn btn-sm min-h-11 btn-ghost text-emerald-100/80 font-bold text-xs" id="tab-alchemy">Brew</button>
+    <button onclick="switchView('codex')" class="btn btn-sm min-h-11 btn-ghost text-emerald-100/80 font-bold text-xs" id="tab-codex">Codex</button>
   </nav>
 
-  <!-- SATCHEL MODAL -->
+  <!-- SATCHEL & GIFT MODAL -->
   <dialog id="modal-satchel" class="modal bg-black/75 backdrop-blur-sm">
-    <div class="modal-box max-w-lg w-[95vw] max-h-[85dvh] glass-botanical text-emerald-50 p-4 sm:p-5">
+    <div class="modal-box max-w-lg w-[95vw] max-h-[86dvh] glass-botanical text-emerald-50 p-4 sm:p-5 overflow-y-auto">
       <div class="flex items-center justify-between pb-2.5 border-b border-emerald-500/25">
         <div>
-          <h2 class="text-lg font-black text-emerald-300">Druid Satchel</h2>
-          <p class="text-xs text-emerald-100/70">Foraged herbs, fungi, and ancient relic shards</p>
+          <h2 id="satchel-title" class="text-lg font-black text-emerald-300">Satchel &amp; Gifts</h2>
+          <p id="satchel-sub" class="text-xs text-emerald-100/70">Gift removes 1 copy from your bag and creates a trade code.</p>
         </div>
-        <button onclick="switchView('radar')" class="btn btn-sm btn-ghost text-emerald-300">?</button>
+        <button onclick="switchView('radar')" class="btn btn-sm btn-ghost text-emerald-300">✕</button>
       </div>
-      <div id="satchel-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 max-h-[46dvh] overflow-y-auto pr-1"></div>
+
+      <div id="satchel-grid" class="grid grid-cols-2 gap-2 mt-3 max-h-[42dvh] overflow-y-auto pr-1"></div>
+
+      <div id="pending-gifts-box" class="mt-3 hidden">
+        <div class="text-[11px] font-bold uppercase text-amber-300 mb-1" id="pending-gifts-label">Sent Codes (Refundable)</div>
+        <div id="pending-gifts-list" class="space-y-1.5"></div>
+      </div>
+
       <div class="mt-4 pt-3 border-t border-emerald-500/25">
-        <div class="text-xs font-bold uppercase text-amber-300 mb-1.5">Redeem Friend's Trade Code</div>
+        <div class="text-xs font-bold uppercase text-amber-300 mb-1.5" id="redeem-label">Redeem Trade Code</div>
         <div class="flex gap-2">
-          <input id="input-trade-code" type="text" placeholder="VR-SHARD_ASTROLABE_1-..."
-                 class="input input-bordered input-sm min-h-10 w-full bg-black/40 border-emerald-500/30 font-mono text-xs" />
-          <button onclick="redeemTradeCode()" class="btn btn-sm btn-success min-h-10">Claim</button>
+          <input id="input-trade-code" type="text" placeholder="VR-DEW_CAP-..." class="input input-bordered input-sm min-h-10 w-full bg-black/40 border-emerald-500/30 font-mono text-xs" />
+          <button onclick="redeemTradeCode()" class="btn btn-sm btn-success min-h-10" id="btn-claim">Claim</button>
         </div>
         <div id="trade-feedback" class="text-xs mt-1.5 text-emerald-300 hidden"></div>
       </div>
     </div>
   </dialog>
 
-  <!-- ALCHEMY MODAL -->
+  <!-- ALCHEMY & RELICS MODAL (Visual First) -->
   <dialog id="modal-alchemy" class="modal bg-black/75 backdrop-blur-sm">
     <div class="modal-box max-w-lg w-[95vw] max-h-[86dvh] glass-botanical text-emerald-50 p-4 sm:p-5 overflow-y-auto">
       <div class="flex items-center justify-between pb-2.5 border-b border-emerald-500/25">
         <div>
-          <h2 class="text-lg font-black text-amber-300">Mortar &amp; Relic Restoration</h2>
-          <p class="text-xs text-emerald-100/70">Brew walking elixirs or restore 3-piece ancient artifacts</p>
+          <h2 id="alchemy-title" class="text-lg font-black text-amber-300">Mortar &amp; Relics</h2>
+          <p id="alchemy-sub" class="text-xs text-emerald-100/70">1. Pick 2 flora → 2. Brew buff → 3. Restore 3-shard totems.</p>
         </div>
-        <button onclick="switchView('radar')" class="btn btn-sm btn-ghost text-emerald-300">?</button>
+        <button onclick="switchView('radar')" class="btn btn-sm btn-ghost text-emerald-300">✕</button>
       </div>
+
       <div role="tablist" class="tabs tabs-boxed bg-black/40 mt-3">
-        <button id="subtab-potions" onclick="switchAlchemyTab('potions')" class="tab tab-active text-xs font-bold">Druid Mortar</button>
-        <button id="subtab-relics" onclick="switchAlchemyTab('relics')" class="tab text-xs font-bold">
-          Artifacts (<span id="relic-tab-count">0/8</span>)
-        </button>
+        <button id="subtab-potions" onclick="switchAlchemyTab('potions')" class="tab tab-active text-xs font-bold">Mortar</button>
+        <button id="subtab-relics" onclick="switchAlchemyTab('relics')" class="tab text-xs font-bold">Relics (<span id="relic-tab-count">0/8</span>)</button>
       </div>
+
       <div id="panel-potions" class="mt-3 space-y-3">
-        <div class="bg-black/35 p-3 rounded-xl border border-emerald-500/25">
-          <div class="text-xs font-bold text-emerald-300 mb-1">Experimental Mortar (Pick 2 Ingredients)</div>
+        <div class="bg-black/40 p-3 rounded-xl border border-purple-400/30">
           <div class="flex items-center gap-2">
             <select id="mortar-slot-1" class="select select-bordered select-sm min-h-10 bg-emerald-950/90 border-emerald-500/30 w-full text-xs"></select>
-            <span class="font-bold text-amber-400">+</span>
+            <span class="font-black text-amber-400">+</span>
             <select id="mortar-slot-2" class="select select-bordered select-sm min-h-10 bg-emerald-950/90 border-emerald-500/30 w-full text-xs"></select>
           </div>
-          <button onclick="brewFromMortar()" class="btn btn-sm w-full mt-2.5 min-h-10 bg-purple-600 hover:bg-purple-500 text-white border-none font-bold">
-            Distill Elixir
-          </button>
+          <button onclick="brewFromMortar()" id="btn-brew" class="btn btn-sm w-full mt-2.5 min-h-10 bg-purple-600 hover:bg-purple-500 text-white border-none font-black">Brew</button>
           <div id="mortar-msg" class="text-xs mt-1.5 text-amber-300 hidden"></div>
         </div>
-        <div id="grimoire-list" class="space-y-2"></div>
+        <div id="grimoire-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
+
       <div id="panel-relics" class="mt-3 hidden space-y-2.5">
-        <div id="artifacts-list" class="space-y-2.5"></div>
+        <div id="artifacts-list" class="space-y-2"></div>
       </div>
     </div>
   </dialog>
 
+  <!-- CODEX / CATALOG MODAL -->
+  <dialog id="modal-codex" class="modal bg-black/75 backdrop-blur-sm">
+    <div class="modal-box max-w-lg w-[95vw] max-h-[86dvh] glass-botanical text-emerald-50 p-4 sm:p-5 overflow-y-auto">
+      <div class="flex items-center justify-between pb-2.5 border-b border-emerald-500/25">
+        <div>
+          <h2 id="codex-title" class="text-lg font-black text-emerald-300">Field Codex</h2>
+          <p id="codex-sub" class="text-xs text-emerald-100/70">Every findable herb, fungus, and relic shard + what it does.</p>
+        </div>
+        <button onclick="switchView('radar')" class="btn btn-sm btn-ghost text-emerald-300">✕</button>
+      </div>
+      <div class="flex gap-1.5 mt-3">
+        <button onclick="filterCodex('all')" id="cf-all" class="btn btn-xs btn-success">All (32)</button>
+        <button onclick="filterCodex('flora')" id="cf-flora" class="btn btn-xs btn-ghost border-emerald-500/30">Flora (8)</button>
+        <button onclick="filterCodex('shard')" id="cf-shard" class="btn btn-xs btn-ghost border-emerald-500/30">Shards (24)</button>
+      </div>
+      <div id="codex-list" class="mt-3 space-y-2"></div>
+    </div>
+  </dialog>
+
   <script>
-    const RARITY_STYLES = {
+    const I18N = {
+      en: {
+        sim: "Sim Walk", walked: "Walked", relics: "Relics", nodes: "Spots",
+        radar: "Radar", bag: "Bag", brew: "Brew", codex: "Codex",
+        navStart: "Navigate", navStop: "Stop Route", stepSim: "Step +",
+        harvest: "Harvest", tooFar: "m away",
+        roleHerb: "Potion ingredient", roleFungi: "Potion & loom fungi", roleShard: "3-piece relic shard",
+        giftConfirm: "Gift removes 1 from bag & copies code. Continue?"
+      },
+      fr: {
+        sim: "Sim Marche", walked: "Marché", relics: "Reliques", nodes: "Spots",
+        radar: "Radar", bag: "Sac", brew: "Potion", codex: "Codex",
+        navStart: "Naviguer", navStop: "Arrêter", stepSim: "Avancer",
+        harvest: "Récolter", tooFar: "m restants",
+        roleHerb: "Ingrédient potion", roleFungi: "Champignon potion", roleShard: "Éclat relique (x3)",
+        giftConfirm: "Le don retire 1 objet du sac et copie un code. Continuer ?"
+      },
+      de: {
+        sim: "Sim Lauf", walked: "Distanz", relics: "Relikte", nodes: "Spots",
+        radar: "Radar", bag: "Tasche", brew: "Brauen", codex: "Kodex",
+        navStart: "Route", navStop: "Stopp", stepSim: "Schritt",
+        harvest: "Sammeln", tooFar: "m entfernt",
+        roleHerb: "Trankzutat", roleFungi: "Pilz für Tränke", roleShard: "Reliktsplitter (3er)",
+        giftConfirm: "Geschenk entfernt 1 Stück aus der Tasche & kopiert Code. Weiter?"
+      }
+    };
+
+    const RARITY = {
       common:   { label: "Common",   color: "#34d399", badge: "bg-emerald-900/90 text-emerald-200 border-emerald-400/40", weight: 42 },
       uncommon: { label: "Uncommon", color: "#fbbf24", badge: "bg-amber-900/90 text-amber-200 border-amber-400/40",     weight: 28 },
       rare:     { label: "Rare",     color: "#c084fc", badge: "bg-purple-900/90 text-purple-200 border-purple-400/40",  weight: 18 },
@@ -251,65 +272,69 @@
     };
 
     const ITEMS = {
-      dew_cap:          { id: "dew_cap",          name: "Dew Cap",          kind: "herb",  rarity: "common",   desc: "Glistens along shaded morning footpaths." },
-      wild_sage:        { id: "wild_sage",        name: "Wild Sage",        kind: "herb",  rarity: "common",   desc: "Aromatic roadside herb prized for clarity." },
-      copper_moss:      { id: "copper_moss",      name: "Copper Moss",      kind: "herb",  rarity: "common",   desc: "Clings to damp stone steps and garden walls." },
-      amber_chanterelle:{ id: "amber_chanterelle",name: "Amber Chanterelle",kind: "fungi", rarity: "uncommon", desc: "Golden woodland fungus found near park trees." },
-      silver_fern:      { id: "silver_fern",      name: "Silver Fern",      kind: "herb",  rarity: "uncommon", desc: "Unfurls near fountains and cool breezes." },
-      ghost_truffle:    { id: "ghost_truffle",    name: "Ghost Truffle",    kind: "fungi", rarity: "rare",     desc: "Bioluminescent mycelium hidden by deep roots." },
-      frost_lichen:     { id: "frost_lichen",     name: "Frost Lichen",     kind: "herb",  rarity: "rare",     desc: "Crystalline growth thriving on high stone." },
-      eclipse_spore:    { id: "eclipse_spore",    name: "Eclipse Spore",    kind: "fungi", rarity: "epic",     desc: "Hums with nocturnal energy after dusk." },
-      shard_astrolabe_1:{ id: "shard_astrolabe_1",name: "Astrolabe Rim",    kind: "shard", rarity: "uncommon", relic: "astrolabe", desc: "Piece 1/3 of the Wayfinder's Astrolabe." },
-      shard_astrolabe_2:{ id: "shard_astrolabe_2",name: "Star-Sight Lens",  kind: "shard", rarity: "rare",     relic: "astrolabe", desc: "Piece 2/3 of the Wayfinder's Astrolabe." },
-      shard_astrolabe_3:{ id: "shard_astrolabe_3",name: "Brass Meridian",   kind: "shard", rarity: "epic",     relic: "astrolabe", desc: "Piece 3/3 of the Wayfinder's Astrolabe." },
-      shard_moondial_1: { id: "shard_moondial_1", name: "Basalt Crescent",  kind: "shard", rarity: "uncommon", relic: "moondial",  desc: "Piece 1/3 of the Nocturnal Moon-Dial." },
-      shard_moondial_2: { id: "shard_moondial_2", name: "Silver Gnomon",    kind: "shard", rarity: "rare",     relic: "moondial",  desc: "Piece 2/3 of the Nocturnal Moon-Dial." },
-      shard_moondial_3: { id: "shard_moondial_3", name: "Lunar Core",       kind: "shard", rarity: "epic",     relic: "moondial",  desc: "Piece 3/3 of the Nocturnal Moon-Dial." },
-      shard_sickle_1:   { id: "shard_sickle_1",   name: "Obsidian Blade",   kind: "shard", rarity: "uncommon", relic: "sickle",    desc: "Piece 1/3 of the Herbalist's Sickle." },
-      shard_sickle_2:   { id: "shard_sickle_2",   name: "Rowan Grip",       kind: "shard", rarity: "uncommon", relic: "sickle",    desc: "Piece 2/3 of the Herbalist's Sickle." },
-      shard_sickle_3:   { id: "shard_sickle_3",   name: "Verdant Binding",  kind: "shard", rarity: "rare",     relic: "sickle",    desc: "Piece 3/3 of the Herbalist's Sickle." },
-      shard_crown_1:    { id: "shard_crown_1",    name: "Woven Root Band",  kind: "shard", rarity: "rare",     relic: "crown",     desc: "Piece 1/3 of the Crown of the Deep Grove." },
-      shard_crown_2:    { id: "shard_crown_2",    name: "Amber Heartstone", kind: "shard", rarity: "epic",     relic: "crown",     desc: "Piece 2/3 of the Crown of the Deep Grove." },
-      shard_crown_3:    { id: "shard_crown_3",    name: "First Seed",       kind: "shard", rarity: "mythic",   relic: "crown",     desc: "Piece 3/3 of the Crown of the Deep Grove." },
-      shard_compass_1:  { id: "shard_compass_1",  name: "Lodestone Needle", kind: "shard", rarity: "uncommon", relic: "compass",   desc: "Piece 1/3 of the Leyline Compass." },
-      shard_compass_2:  { id: "shard_compass_2",  name: "Runed Bezel",      kind: "shard", rarity: "rare",     relic: "compass",   desc: "Piece 2/3 of the Leyline Compass." },
-      shard_compass_3:  { id: "shard_compass_3",  name: "Emerald Pivot",    kind: "shard", rarity: "rare",     relic: "compass",   desc: "Piece 3/3 of the Leyline Compass." },
-      shard_vial_1:     { id: "shard_vial_1",     name: "Quartz Flask",     kind: "shard", rarity: "uncommon", relic: "vial",      desc: "Piece 1/3 of the Alchemist's Ever-Vial." },
-      shard_vial_2:     { id: "shard_vial_2",     name: "Copper Stopper",   kind: "shard", rarity: "rare",     relic: "vial",      desc: "Piece 2/3 of the Alchemist's Ever-Vial." },
-      shard_vial_3:     { id: "shard_vial_3",     name: "Spore Filigree",   kind: "shard", rarity: "epic",     relic: "vial",      desc: "Piece 3/3 of the Alchemist's Ever-Vial." },
-      shard_loom_1:     { id: "shard_loom_1",     name: "Petrified Shuttle",kind: "shard", rarity: "rare",     relic: "loom",      desc: "Piece 1/3 of the Mycelial Loom." },
-      shard_loom_2:     { id: "shard_loom_2",     name: "Spore Thread",     kind: "shard", rarity: "rare",     relic: "loom",      desc: "Piece 2/3 of the Mycelial Loom." },
-      shard_loom_3:     { id: "shard_loom_3",     name: "Grove Spindle",    kind: "shard", rarity: "epic",     relic: "loom",      desc: "Piece 3/3 of the Mycelial Loom." },
-      shard_lantern_1:  { id: "shard_lantern_1",  name: "Wrought Cage",     kind: "shard", rarity: "uncommon", relic: "lantern",   desc: "Piece 1/3 of the Will-o'-Wisp Lantern." },
-      shard_lantern_2:  { id: "shard_lantern_2",  name: "Mica Pane",        kind: "shard", rarity: "rare",     relic: "lantern",   desc: "Piece 2/3 of the Will-o'-Wisp Lantern." },
-      shard_lantern_3:  { id: "shard_lantern_3",  name: "Foxfire Wick",     kind: "shard", rarity: "mythic",   relic: "lantern",   desc: "Piece 3/3 of the Will-o'-Wisp Lantern." }
+      dew_cap:          { id: "dew_cap",          name: { en: "Dew Cap", fr: "Chapeau de Rosée", de: "Taukappe" }, kind: "herb", rarity: "common", relic: null },
+      wild_sage:        { id: "wild_sage",        name: { en: "Wild Sage", fr: "Sauge Sauvage", de: "Wilder Salbei" }, kind: "herb", rarity: "common", relic: null },
+      copper_moss:      { id: "copper_moss",      name: { en: "Copper Moss", fr: "Mousse Cuivrée", de: "Kupfermoos" }, kind: "herb", rarity: "common", relic: null },
+      amber_chanterelle:{ id: "amber_chanterelle",name: { en: "Amber Chanterelle", fr: "Girolle Ambrée", de: "Bernstein-Pfifferling" }, kind: "fungi", rarity: "uncommon", relic: null },
+      silver_fern:      { id: "silver_fern",      name: { en: "Silver Fern", fr: "Fougère Argentée", de: "Silberfarn" }, kind: "herb", rarity: "uncommon", relic: null },
+      ghost_truffle:    { id: "ghost_truffle",    name: { en: "Ghost Truffle", fr: "Truffe Fantôme", de: "Geistertrüffel" }, kind: "fungi", rarity: "rare", relic: null },
+      frost_lichen:     { id: "frost_lichen",     name: { en: "Frost Lichen", fr: "Lichen de Givre", de: "Frostflechte" }, kind: "herb", rarity: "rare", relic: null },
+      eclipse_spore:    { id: "eclipse_spore",    name: { en: "Eclipse Spore", fr: "Spore d'Éclipse", de: "Finsternisspore" }, kind: "fungi", rarity: "epic", relic: null },
+      shard_astrolabe_1:{ id: "shard_astrolabe_1",name: { en: "Astrolabe Rim", fr: "Anneau Astrolabe", de: "Astrolab-Rand" }, kind: "shard", rarity: "uncommon", relic: "astrolabe" },
+      shard_astrolabe_2:{ id: "shard_astrolabe_2",name: { en: "Star Lens", fr: "Lentille Stellaire", de: "Sternlinse" }, kind: "shard", rarity: "rare", relic: "astrolabe" },
+      shard_astrolabe_3:{ id: "shard_astrolabe_3",name: { en: "Brass Meridian", fr: "Méridien Laiton", de: "Messingmeridian" }, kind: "shard", rarity: "epic", relic: "astrolabe" },
+      shard_moondial_1: { id: "shard_moondial_1", name: { en: "Basalt Crescent", fr: "Croissant Basalte", de: "Basaltmond" }, kind: "shard", rarity: "uncommon", relic: "moondial" },
+      shard_moondial_2: { id: "shard_moondial_2", name: { en: "Silver Gnomon", fr: "Style Argenté", de: "Silberzeiger" }, kind: "shard", rarity: "rare", relic: "moondial" },
+      shard_moondial_3: { id: "shard_moondial_3", name: { en: "Lunar Core", fr: "Cœur Lunaire", de: "Mondkern" }, kind: "shard", rarity: "epic", relic: "moondial" },
+      shard_sickle_1:   { id: "shard_sickle_1",   name: { en: "Obsidian Blade", fr: "Lame Obsidienne", de: "Obsidianklinge" }, kind: "shard", rarity: "uncommon", relic: "sickle" },
+      shard_sickle_2:   { id: "shard_sickle_2",   name: { en: "Rowan Grip", fr: "Manche Sorbier", de: "Ebereschengriff" }, kind: "shard", rarity: "uncommon", relic: "sickle" },
+      shard_sickle_3:   { id: "shard_sickle_3",   name: { en: "Verdant Binding", fr: "Lien Verdoyant", de: "Rankenbindung" }, kind: "shard", rarity: "rare", relic: "sickle" },
+      shard_crown_1:    { id: "shard_crown_1",    name: { en: "Root Band", fr: "Anneau Racine", de: "Wurzelreif" }, kind: "shard", rarity: "rare", relic: "crown" },
+      shard_crown_2:    { id: "shard_crown_2",    name: { en: "Amber Stone", fr: "Pierre Ambre", de: "Bernsteinkern" }, kind: "shard", rarity: "epic", relic: "crown" },
+      shard_crown_3:    { id: "shard_crown_3",    name: { en: "First Seed", fr: "Première Graine", de: "Ursamen" }, kind: "shard", rarity: "mythic", relic: "crown" },
+      shard_compass_1:  { id: "shard_compass_1",  name: { en: "Lodestone Tip", fr: "Aiguille Magnétique", de: "Magnetnadel" }, kind: "shard", rarity: "uncommon", relic: "compass" },
+      shard_compass_2:  { id: "shard_compass_2",  name: { en: "Runed Bezel", fr: "Cadran Runique", de: "Runenring" }, kind: "shard", rarity: "rare", relic: "compass" },
+      shard_compass_3:  { id: "shard_compass_3",  name: { en: "Emerald Pivot", fr: "Pivot Émeraude", de: "Smaragdachse" }, kind: "shard", rarity: "rare", relic: "compass" },
+      shard_vial_1:     { id: "shard_vial_1",     name: { en: "Quartz Flask", fr: "Fiole Quartz", de: "Quarzflasche" }, kind: "shard", rarity: "uncommon", relic: "vial" },
+      shard_vial_2:     { id: "shard_vial_2",     name: { en: "Copper Cap", fr: "Bouchon Cuivre", de: "Kupferkappe" }, kind: "shard", rarity: "rare", relic: "vial" },
+      shard_vial_3:     { id: "shard_vial_3",     name: { en: "Spore Filigree", fr: "Filigrane Spores", de: "Sporenfiligran" }, kind: "shard", rarity: "epic", relic: "vial" },
+      shard_loom_1:     { id: "shard_loom_1",     name: { en: "Stone Shuttle", fr: "Navette Pierre", de: "Steinschiffchen" }, kind: "shard", rarity: "rare", relic: "loom" },
+      shard_loom_2:     { id: "shard_loom_2",     name: { en: "Spore Thread", fr: "Fil de Spore", de: "Sporenfaden" }, kind: "shard", rarity: "rare", relic: "loom" },
+      shard_loom_3:     { id: "shard_loom_3",     name: { en: "Grove Spindle", fr: "Fuseau Bosquet", de: "Hainspindel" }, kind: "shard", rarity: "epic", relic: "loom" },
+      shard_lantern_1:  { id: "shard_lantern_1",  name: { en: "Iron Cage", fr: "Cage Fer", de: "Eisenkäfig" }, kind: "shard", rarity: "uncommon", relic: "lantern" },
+      shard_lantern_2:  { id: "shard_lantern_2",  name: "Mica Pane",        name_fr: "Vitre Mica", name_de: "Glimmerscheibe", kind: "shard", rarity: "rare", relic: "lantern" },
+      shard_lantern_3:  { id: "shard_lantern_3",  name: { en: "Foxfire Wick", fr: "Mèche Feux-Follets", de: "Irrlichtdocht" }, kind: "shard", rarity: "mythic", relic: "lantern" }
     };
+    // Normalize shard_lantern_2 name object
+    ITEMS.shard_lantern_2.name = { en: "Mica Pane", fr: "Vitre Mica", de: "Glimmerscheibe" };
 
     const POTION_RECIPES = [
-      { id: "root_stride", name: "Root-Stride Tonic", ingredients: ["dew_cap", "copper_moss"], effectType: "range", durationMin: 25, desc: "Doubles harvest reach (30m -> 65m)." },
-      { id: "owl_sight", name: "Sight of the Owl", ingredients: ["wild_sage", "amber_chanterelle"], effectType: "sight", durationMin: 20, desc: "Highlights all nodes across the map." },
-      { id: "lantern_oil", name: "Mist-Clearing Oil", ingredients: ["silver_fern", "dew_cap"], effectType: "fog", durationMin: 30, desc: "Widens Fog-of-War clearing by +75%." },
-      { id: "astral_nectar", name: "Astral Spore Nectar", ingredients: ["ghost_truffle", "frost_lichen"], effectType: "transmute", durationMin: 15, desc: "Manifests 4 relic shards nearby." }
+      { id: "root_stride", name: { en: "Reach Tonic", fr: "Tonique Allonge", de: "Reichweitentrank" }, ingredients: ["dew_cap", "copper_moss"], effectType: "range", durationMin: 25, perk: { en: "2x harvest reach", fr: "Portée x2", de: "2x Reichweite" } },
+      { id: "owl_sight", name: { en: "Owl Sight", fr: "Vue du Hibou", de: "Eulenblick" }, ingredients: ["wild_sage", "amber_chanterelle"], effectType: "sight", durationMin: 20, perk: { en: "Spot highlight", fr: "Mise en valeur", de: "Spot-Markierung" } },
+      { id: "lantern_oil", name: { en: "Mist Oil", fr: "Huile Brume", de: "Nebelöl" }, ingredients: ["silver_fern", "dew_cap"], effectType: "fog", durationMin: 30, perk: { en: "+75% fog clear", fr: "+75% brouillard", de: "+75% Nebelblick" } },
+      { id: "astral_nectar", name: { en: "Relic Nectar", fr: "Nectar Relique", de: "Reliktnektar" }, ingredients: ["ghost_truffle", "frost_lichen"], effectType: "transmute", durationMin: 15, perk: { en: "+4 shards nearby", fr: "+4 éclats proches", de: "+4 Splitter nah" } }
     ];
 
     const ARTIFACTS = [
-      { id: "astrolabe", name: "Wayfinder's Astrolabe", shards: ["shard_astrolabe_1", "shard_astrolabe_2", "shard_astrolabe_3"], perk: "+50% wider Fog-of-War clearing." },
-      { id: "moondial", name: "Nocturnal Moon-Dial", shards: ["shard_moondial_1", "shard_moondial_2", "shard_moondial_3"], perk: "+15m base harvest radius." },
-      { id: "sickle", name: "Herbalist's Obsidian Sickle", shards: ["shard_sickle_1", "shard_sickle_2", "shard_sickle_3"], perk: "35% chance for double flora." },
-      { id: "crown", name: "Crown of the Deep Grove", shards: ["shard_crown_1", "shard_crown_2", "shard_crown_3"], perk: "Reveals all nodes on radar." },
-      { id: "compass", name: "Leyline Compass", shards: ["shard_compass_1", "shard_compass_2", "shard_compass_3"], perk: "+10m harvest reach." },
-      { id: "vial", name: "Alchemist's Ever-Vial", shards: ["shard_vial_1", "shard_vial_2", "shard_vial_3"], perk: "Doubles potion duration." },
-      { id: "loom", name: "Mycelial Loom", shards: ["shard_loom_1", "shard_loom_2", "shard_loom_3"], perk: "25% bonus shard on fungi." },
-      { id: "lantern", name: "Will-o'-Wisp Lantern", shards: ["shard_lantern_1", "shard_lantern_2", "shard_lantern_3"], perk: "+40% Rare/Epic/Mythic odds." }
+      { id: "astrolabe", name: "Wayfinder Astrolabe", shards: ["shard_astrolabe_1", "shard_astrolabe_2", "shard_astrolabe_3"], perk: "+50% fog clearing" },
+      { id: "moondial", name: "Moon-Dial", shards: ["shard_moondial_1", "shard_moondial_2", "shard_moondial_3"], perk: "+15m reach" },
+      { id: "sickle", name: "Obsidian Sickle", shards: ["shard_sickle_1", "shard_sickle_2", "shard_sickle_3"], perk: "35% 2x flora" },
+      { id: "crown", name: "Grove Crown", shards: ["shard_crown_1", "shard_crown_2", "shard_crown_3"], perk: "Radar sight" },
+      { id: "compass", name: "Leyline Compass", shards: ["shard_compass_1", "shard_compass_2", "shard_compass_3"], perk: "+10m reach" },
+      { id: "vial", name: "Ever-Vial", shards: ["shard_vial_1", "shard_vial_2", "shard_vial_3"], perk: "2x potion time" },
+      { id: "loom", name: "Mycelial Loom", shards: ["shard_loom_1", "shard_loom_2", "shard_loom_3"], perk: "25% bonus shard" },
+      { id: "lantern", name: "Wisp Lantern", shards: ["shard_lantern_1", "shard_lantern_2", "shard_lantern_3"], perk: "+40% rare odds" }
     ];
 
     const DEFAULT_CENTER = { lat: 40.1811, lng: 44.5136 };
-    const CELL_DEG = 0.0045; // ~500m persistent world cells
+    const CELL_DEG = 0.0045;
 
     const state = {
+      lang: localStorage.getItem("vr_lang") || "en",
       playerPos: JSON.parse(localStorage.getItem("vr_last_pos") || "null"),
       totalMeters: parseFloat(localStorage.getItem("vr_total_meters") || "0"),
       inventory: JSON.parse(localStorage.getItem("vr_inventory") || '{"dew_cap":2,"copper_moss":1,"wild_sage":1}'),
+      pendingGifts: JSON.parse(localStorage.getItem("vr_pending_gifts") || "[]"),
       discoveredRecipes: JSON.parse(localStorage.getItem("vr_recipes") || '["root_stride"]'),
       restoredRelics: JSON.parse(localStorage.getItem("vr_relics") || "[]"),
       fogTrail: JSON.parse(localStorage.getItem("vr_fog_trail") || "[]"),
@@ -318,19 +343,21 @@
       activeBuff: JSON.parse(localStorage.getItem("vr_active_buff") || "null"),
       weatherMult: 1.0,
       selectedUid: null,
-      simWalk: false,
-      map: null,
-      playerMarker: null,
-      rangeCircle: null,
-      simLine: null,
-      nodeMarkersLayer: null,
-      fogCanvas: null
+      navigatingUid: null,
+      codexFilter: "all",
+      simWalk: false, // OFF by default unless GPS fails
+      map: null, playerMarker: null, rangeCircle: null, navLine: null, nodeMarkersLayer: null, fogCanvas: null
     };
 
+    const t = (key) => I18N[state.lang]?.[key] || I18N.en[key];
+    const itemName = (item) => item.name[state.lang] || item.name.en;
+
     function saveState() {
+      localStorage.setItem("vr_lang", state.lang);
       if (state.playerPos) localStorage.setItem("vr_last_pos", JSON.stringify(state.playerPos));
       localStorage.setItem("vr_total_meters", String(state.totalMeters));
       localStorage.setItem("vr_inventory", JSON.stringify(state.inventory));
+      localStorage.setItem("vr_pending_gifts", JSON.stringify(state.pendingGifts));
       localStorage.setItem("vr_recipes", JSON.stringify(state.discoveredRecipes));
       localStorage.setItem("vr_relics", JSON.stringify(state.restoredRelics));
       localStorage.setItem("vr_fog_trail", JSON.stringify(state.fogTrail.slice(-4000)));
@@ -339,44 +366,53 @@
       localStorage.setItem("vr_active_buff", JSON.stringify(state.activeBuff));
     }
 
-    function cellKeyFor(lat, lng) {
-      return `${Math.floor(lat / CELL_DEG)}_${Math.floor(lng / CELL_DEG)}`;
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      applyI18n();
+      renderNodeMarkers();
+      refreshSelectedNodeCard();
     }
 
+    function applyI18n() {
+      document.getElementById("lang-select").value = state.lang;
+      document.getElementById("lbl-sim").textContent = t("sim");
+      document.getElementById("lbl-walked").textContent = t("walked");
+      document.getElementById("lbl-relics").textContent = t("relics");
+      document.getElementById("lbl-nodes").textContent = t("nodes");
+      document.getElementById("tab-radar").textContent = t("radar");
+      document.getElementById("tab-alchemy").textContent = t("brew");
+      document.getElementById("tab-codex").textContent = t("codex");
+      const count = Object.values(state.inventory).reduce((a, b) => a + b, 0);
+      document.getElementById("tab-satchel").innerHTML = `${t("bag")} (<span id="nav-satchel-count">${count}</span>)`;
+    }
+
+    function cellKeyFor(lat, lng) { return `${Math.floor(lat / CELL_DEG)}_${Math.floor(lng / CELL_DEG)}`; }
     function getActiveNodes() {
-      const harvested = new Set(state.harvestedIds);
-      const list = [];
-      for (const cellNodes of Object.values(state.worldCells)) {
-        for (const n of cellNodes) {
-          if (!harvested.has(n.uid)) list.push(n);
-        }
-      }
-      return list;
+      const h = new Set(state.harvestedIds);
+      const out = [];
+      for (const arr of Object.values(state.worldCells)) for (const n of arr) if (!h.has(n.uid)) out.push(n);
+      return out;
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      const startCenter = state.playerPos || DEFAULT_CENTER;
-      initMap(startCenter);
-      setupGeolocation(startCenter);
+      applyI18n();
+      const start = state.playerPos || DEFAULT_CENTER;
+      initMap(start);
+      setupGeolocation(start);
       updateHud();
 
-      const simToggle = document.getElementById("toggle-sim-walk");
-      simToggle.addEventListener("change", (e) => {
+      document.getElementById("toggle-sim-walk").addEventListener("change", (e) => {
         state.simWalk = e.target.checked;
-        document.getElementById("sim-pill").classList.toggle("hidden", !state.simWalk);
         refreshSelectedNodeCard();
+        updateNavLine();
       });
-
       setInterval(tickBuffTimer, 1000);
     });
 
     function initMap(center) {
       state.map = L.map("map", { zoomControl: false, tap: true }).setView([center.lat, center.lng], 16);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap contributors"
-      }).addTo(state.map);
-
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(state.map);
       state.nodeMarkersLayer = L.layerGroup().addTo(state.map);
 
       const FogLayer = L.Layer.extend({
@@ -389,18 +425,13 @@
           map.on("move zoom resize", this._reset, this);
           this._reset();
         },
-        onRemove(map) {
-          L.DomUtil.remove(this._canvas);
-          map.off("move zoom resize", this._reset, this);
-        },
+        onRemove(map) { map.off("move zoom resize", this._reset, this); },
         _reset() {
           const topLeft = this._map.containerPointToLayerPoint([0, 0]);
           L.DomUtil.setPosition(this._canvas, topLeft);
-          const size = this._map.getSize();
-          this._canvas.width = size.x;
-          this._canvas.height = size.y;
-          drawFogOfWar();
-          renderNodeMarkers();
+          const s = this._map.getSize();
+          this._canvas.width = s.x; this._canvas.height = s.y;
+          drawFogOfWar(); renderNodeMarkers();
         }
       });
       new FogLayer().addTo(state.map);
@@ -414,206 +445,140 @@
     function drawFogOfWar() {
       if (!state.fogCanvas || !state.map) return;
       const ctx = state.fogCanvas.getContext("2d");
-      const w = state.fogCanvas.width;
-      const h = state.fogCanvas.height;
-
+      const w = state.fogCanvas.width, h = state.fogCanvas.height;
       ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "rgba(4, 14, 11, 0.76)";
       ctx.fillRect(0, 0, w, h);
 
       ctx.globalCompositeOperation = "destination-out";
-      const metersPerPx = 156543.03392 * Math.cos((state.map.getCenter().lat * Math.PI) / 180) / Math.pow(2, state.map.getZoom());
-      const pxRadius = Math.max(20, getFogClearRadius() / metersPerPx);
-
+      const mpp = 156543.03392 * Math.cos((state.map.getCenter().lat * Math.PI) / 180) / Math.pow(2, state.map.getZoom());
+      const pxR = Math.max(20, getFogClearRadius() / mpp);
       for (const pt of state.fogTrail) {
         const p = state.map.latLngToContainerPoint([pt.lat, pt.lng]);
-        if (p.x < -pxRadius || p.x > w + pxRadius || p.y < -pxRadius || p.y > h + pxRadius) continue;
-        const grad = ctx.createRadialGradient(p.x, p.y, pxRadius * 0.25, p.x, p.y, pxRadius);
-        grad.addColorStop(0, "rgba(0,0,0,1)");
-        grad.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, pxRadius, 0, Math.PI * 2);
-        ctx.fill();
+        if (p.x < -pxR || p.x > w + pxR || p.y < -pxR || p.y > h + pxR) continue;
+        const g = ctx.createRadialGradient(p.x, p.y, pxR * 0.25, p.x, p.y, pxR);
+        g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, pxR, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalCompositeOperation = "source-over";
     }
 
-    function setupGeolocation(fallbackCenter) {
-      updatePlayerLocation(fallbackCenter, false);
-      ensureCellsAround(fallbackCenter, false);
-
-      if (!("geolocation" in navigator)) {
-        enableSimWalkDefault();
-        return;
-      }
+    function setupGeolocation(fallback) {
+      updatePlayerLocation(fallback, false);
+      ensureCellsAround(fallback, false);
+      if (!("geolocation" in navigator)) { enableSimFallback(); return; }
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          state.map.setView([coords.lat, coords.lng], 16);
-          updatePlayerLocation(coords, false);
-          ensureCellsAround(coords, false);
-          fetchWeatherModifier(coords);
+          const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          state.map.setView([c.lat, c.lng], 16);
+          updatePlayerLocation(c, false);
+          ensureCellsAround(c, false);
+          fetchWeather(c);
         },
-        () => enableSimWalkDefault(),
+        () => enableSimFallback(),
         { enableHighAccuracy: true, timeout: 6000 }
       );
-
       navigator.geolocation.watchPosition(
-        (pos) => {
-          if (state.simWalk) return;
-          updatePlayerLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }, true);
-        },
-        () => {},
-        { enableHighAccuracy: true, maximumAge: 3000 }
+        (pos) => { if (!state.simWalk) updatePlayerLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }, true); },
+        () => {}, { enableHighAccuracy: true, maximumAge: 3000 }
       );
     }
 
-    function enableSimWalkDefault() {
-      const toggle = document.getElementById("toggle-sim-walk");
-      toggle.checked = true;
+    function enableSimFallback() {
       state.simWalk = true;
-      document.getElementById("sim-pill").classList.remove("hidden");
+      document.getElementById("toggle-sim-walk").checked = true;
     }
 
-    async function fetchWeatherModifier(coords) {
+    async function fetchWeather(c) {
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lng}&current=precipitation,is_day`);
-        const data = await res.json();
-        const isRain = (data.current?.precipitation || 0) > 0;
-        const isNight = data.current?.is_day === 0;
-        let label = "Clear • 1.0x";
-        if (isRain) { state.weatherMult = 1.6; label = "Rain • 1.6x"; }
-        else if (isNight) { state.weatherMult = 1.35; label = "Night • 1.35x"; }
-        document.getElementById("weather-pill").textContent = label;
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lng}&current=precipitation,is_day`);
+        const d = await r.json();
+        if ((d.current?.precipitation || 0) > 0) state.weatherMult = 1.6;
+        else if (d.current?.is_day === 0) state.weatherMult = 1.35;
       } catch (_) {}
     }
 
-    function updatePlayerLocation(coords, countDistance) {
-      if (state.playerPos && countDistance) {
-        const stepMeters = haversineMeters(state.playerPos, coords);
-        if (stepMeters >= 2 && stepMeters < 800) state.totalMeters += stepMeters;
+    function updatePlayerLocation(coords, countDist) {
+      if (state.playerPos && countDist) {
+        const step = haversineMeters(state.playerPos, coords);
+        if (step >= 2 && step < 800) state.totalMeters += step;
       }
       state.playerPos = coords;
-
-      const lastFog = state.fogTrail[state.fogTrail.length - 1];
-      if (!lastFog || haversineMeters(lastFog, coords) >= 12) {
-        state.fogTrail.push({ lat: coords.lat, lng: coords.lng });
-      }
+      const last = state.fogTrail[state.fogTrail.length - 1];
+      if (!last || haversineMeters(last, coords) >= 12) state.fogTrail.push({ lat: coords.lat, lng: coords.lng });
 
       const radius = getHarvestRadius();
       if (!state.playerMarker) {
         const icon = L.divIcon({ className: "", html: '<div class="player-beacon"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
         state.playerMarker = L.marker([coords.lat, coords.lng], { icon, zIndexOffset: 900 }).addTo(state.map);
-        state.rangeCircle = L.circle([coords.lat, coords.lng], {
-          radius, color: "#34d399", weight: 1.5, fillColor: "#10b981", fillOpacity: 0.09, dashArray: "4,4"
-        }).addTo(state.map);
+        state.rangeCircle = L.circle([coords.lat, coords.lng], { radius, color: "#34d399", weight: 1.5, fillColor: "#10b981", fillOpacity: 0.09, dashArray: "4,4" }).addTo(state.map);
       } else {
         state.playerMarker.setLatLng([coords.lat, coords.lng]);
-        state.rangeCircle.setLatLng([coords.lat, coords.lng]);
-        state.rangeCircle.setRadius(radius);
+        state.rangeCircle.setLatLng([coords.lat, coords.lng]).setRadius(radius);
       }
 
       ensureCellsAround(coords, false);
-      drawFogOfWar();
-      saveState();
-      updateHud();
-      renderNodeMarkers();
-      refreshSelectedNodeCard();
+      drawFogOfWar(); saveState(); updateHud(); renderNodeMarkers(); refreshSelectedNodeCard();
     }
 
-    // Persistent cell generator: never resets existing cells on zoom or reopen
     async function ensureCellsAround(center, forceExpand) {
       const baseKey = cellKeyFor(center.lat, center.lng);
-      const neededKeys = [];
-      for (let dLat = -1; dLat <= 1; dLat++) {
-        for (let dLng = -1; dLng <= 1; dLng++) {
-          const k = `${Math.floor(center.lat / CELL_DEG) + dLat}_${Math.floor(center.lng / CELL_DEG) + dLng}`;
-          if (!state.worldCells[k] || (forceExpand && k === baseKey)) neededKeys.push(k);
-        }
+      const keys = [];
+      for (let dLat = -1; dLat <= 1; dLat++) for (let dLng = -1; dLng <= 1; dLng++) {
+        const k = `${Math.floor(center.lat / CELL_DEG) + dLat}_${Math.floor(center.lng / CELL_DEG) + dLng}`;
+        if (!state.worldCells[k] || (forceExpand && k === baseKey)) keys.push(k);
       }
-      if (neededKeys.length === 0) return;
+      if (!keys.length) return;
 
       const btn = document.getElementById("btn-reseed");
-      btn.textContent = "Mapping...";
       btn.disabled = true;
 
-      let walkablePoints = [];
+      let walkable = [];
       try {
-        const query = `
-          [out:json][timeout:6];
-          (
-            way(around:520,${center.lat},${center.lng})["highway"~"^(footway|pedestrian|path|living_street|residential|steps|track)$"];
-            way(around:520,${center.lat},${center.lng})["leisure"="park"];
-          );
-          out geom 140;
-        `;
-        const res = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: query });
+        const q = `[out:json][timeout:6];(way(around:520,${center.lat},${center.lng})["highway"~"^(footway|pedestrian|path|living_street|residential|steps|track)$"];way(around:520,${center.lat},${center.lng})["leisure"="park"];);out geom 140;`;
+        const res = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: q });
         if (res.ok) {
           const data = await res.json();
-          for (const el of data.elements || []) {
-            if (Array.isArray(el.geometry)) {
-              for (const pt of el.geometry) walkablePoints.push({ lat: pt.lat, lng: pt.lon });
-            }
-          }
+          for (const el of data.elements || []) if (Array.isArray(el.geometry)) for (const pt of el.geometry) walkable.push({ lat: pt.lat, lng: pt.lon });
         }
       } catch (_) {}
 
-      for (const key of neededKeys) {
+      for (const key of keys) {
         const [gx, gy] = key.split("_").map(Number);
-        const cellCenter = { lat: (gx + 0.5) * CELL_DEG, lng: (gy + 0.5) * CELL_DEG };
-        const pool = walkablePoints.filter((p) =>
-          Math.floor(p.lat / CELL_DEG) === gx && Math.floor(p.lng / CELL_DEG) === gy
-        );
-
-        const points = [];
+        const c = { lat: (gx + 0.5) * CELL_DEG, lng: (gy + 0.5) * CELL_DEG };
+        const pool = walkable.filter((p) => Math.floor(p.lat / CELL_DEG) === gx && Math.floor(p.lng / CELL_DEG) === gy);
+        const pts = [];
         for (let i = 0; i < 14; i++) {
-          if (pool[i]) {
-            points.push(pool[i]);
-          } else {
-            const angle = (i * 137.508 * Math.PI) / 180;
-            const dist = 30 + ((i * 29) % 190);
-            points.push({
-              lat: cellCenter.lat + (Math.cos(angle) * dist) / 111320,
-              lng: cellCenter.lng + (Math.sin(angle) * dist) / (111320 * Math.cos((cellCenter.lat * Math.PI) / 180))
-            });
+          if (pool[i]) pts.push(pool[i]);
+          else {
+            const ang = (i * 137.508 * Math.PI) / 180, dist = 30 + ((i * 29) % 190);
+            pts.push({ lat: c.lat + (Math.cos(ang) * dist) / 111320, lng: c.lng + (Math.sin(ang) * dist) / (111320 * Math.cos((c.lat * Math.PI) / 180)) });
           }
         }
-
         const existing = state.worldCells[key] || [];
-        const existingUids = new Set(existing.map((n) => n.uid));
-        const generated = points.map((pt, idx) => {
-          const seed = Math.abs(Math.sin(gx * 911.7 + gy * 317.3 + idx * 41.9));
-          const item = pickItemFromRoll(seed);
-          const uid = `cell_${key}_${idx}`;
-          return { uid, lat: pt.lat, lng: pt.lng, itemId: item.id, purity: 75 + Math.floor((seed * 1000) % 25) };
-        }).filter((n) => !existingUids.has(n.uid));
-
-        state.worldCells[key] = [...existing, ...generated];
+        const seen = new Set(existing.map((n) => n.uid));
+        const gen = pts.map((pt, i) => {
+          const seed = Math.abs(Math.sin(gx * 911.7 + gy * 317.3 + i * 41.9));
+          const item = pickItem(seed);
+          return { uid: `cell_${key}_${i}`, lat: pt.lat, lng: pt.lng, itemId: item.id, purity: 75 + Math.floor((seed * 1000) % 25) };
+        }).filter((n) => !seen.has(n.uid));
+        state.worldCells[key] = [...existing, ...gen];
       }
-
-      saveState();
-      updateHud();
-      renderNodeMarkers();
-      btn.textContent = "Expand Area";
+      saveState(); updateHud(); renderNodeMarkers();
       btn.disabled = false;
     }
 
-    function scanAdditionalCells() {
-      if (!state.playerPos) return;
-      ensureCellsAround(state.playerPos, true);
-    }
+    function scanAdditionalCells() { if (state.playerPos) ensureCellsAround(state.playerPos, true); }
 
-    function pickItemFromRoll(roll) {
-      const all = Object.values(ITEMS);
-      const lanternBonus = state.restoredRelics.includes("lantern") ? 1.4 : 1.0;
+    function pickItem(roll) {
       const weighted = [];
-      for (const item of all) {
-        let w = RARITY_STYLES[item.rarity].weight;
-        if (item.rarity !== "common") w = Math.round(w * state.weatherMult * lanternBonus);
-        if (item.kind === "shard" && (state.inventory[item.id] || 0) === 0 && !state.restoredRelics.includes(item.relic)) w += 5;
+      const lantern = state.restoredRelics.includes("lantern") ? 1.4 : 1.0;
+      for (const item of Object.values(ITEMS)) {
+        let w = RARITY[item.rarity].weight;
+        if (item.rarity !== "common") w = Math.round(w * state.weatherMult * lantern);
+        if (item.kind === "shard" && !(state.inventory[item.id] > 0) && !state.restoredRelics.includes(item.relic)) w += 5;
         for (let i = 0; i < w; i++) weighted.push(item);
       }
       return weighted[Math.floor(roll * weighted.length) % weighted.length];
@@ -622,88 +587,87 @@
     function renderNodeMarkers() {
       if (!state.nodeMarkersLayer || !state.playerPos) return;
       state.nodeMarkersLayer.clearLayers();
+      const range = getHarvestRadius(), zoom = state.map.getZoom(), size = zoom < 15 ? 24 : 32;
+      const showLabel = zoom >= 16;
 
-      const harvestRange = getHarvestRadius();
-      const zoom = state.map.getZoom();
-      const size = zoom < 15 ? 24 : 34;
-      const nodes = getActiveNodes();
-
-      for (const node of nodes) {
+      for (const node of getActiveNodes()) {
         const item = ITEMS[node.itemId];
         if (!item) continue;
         const dist = Math.round(haversineMeters(state.playerPos, node));
-        const inRange = dist <= harvestRange;
-        const isSelected = node.uid === state.selectedUid;
-        const rStyle = RARITY_STYLES[item.rarity];
-
-        const markerHtml = `
-          <div class="node-marker ${inRange ? "in-range" : ""} ${isSelected ? "selected" : ""}"
-               style="width:${size}px;height:${size}px;border:2px solid ${rStyle.color};box-shadow:0 0 10px ${rStyle.color}66;">
-            ${getBotanicalSvg(item.id, rStyle.color, Math.round(size * 0.58))}
-          </div>
-        `;
-        const icon = L.divIcon({ className: "", html: markerHtml, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+        const r = RARITY[item.rarity];
+        const html = `
+          <div class="node-wrap">
+            <div class="node-marker ${dist <= range ? "in-range" : ""} ${node.uid === state.selectedUid ? "selected" : ""}"
+                 style="width:${size}px;height:${size}px;border:2px solid ${r.color};box-shadow:0 0 10px ${r.color}66;">
+              ${getSvg(item.kind, r.color, Math.round(size * 0.56))}
+            </div>
+            ${showLabel ? `<span class="node-label">${itemName(item)}</span>` : ""}
+          </div>`;
+        const icon = L.divIcon({ className: "", html, iconSize: [size + 40, size + 18], iconAnchor: [(size + 40) / 2, size / 2] });
         const marker = L.marker([node.lat, node.lng], { icon }).addTo(state.nodeMarkersLayer);
         marker.on("click", () => selectNode(node.uid));
       }
-
-      updateSimLine();
+      updateNavLine();
     }
 
-    function updateSimLine() {
-      if (state.simLine) {
-        state.map.removeLayer(state.simLine);
-        state.simLine = null;
-      }
-      if (!state.simWalk || !state.playerPos || !state.selectedUid) return;
-      const node = getActiveNodes().find((n) => n.uid === state.selectedUid);
-      if (!node) return;
-      state.simLine = L.polyline([[state.playerPos.lat, state.playerPos.lng], [node.lat, node.lng]], {
-        color: "#fbbf24", weight: 2, dashArray: "6,6", opacity: 0.85
+    function updateNavLine() {
+      if (state.navLine) { state.map.removeLayer(state.navLine); state.navLine = null; }
+      const pill = document.getElementById("nav-pill");
+      const targetUid = state.navigatingUid || (state.simWalk ? state.selectedUid : null);
+      const node = targetUid ? getActiveNodes().find((n) => n.uid === targetUid) : null;
+      if (!node || !state.playerPos) { pill.classList.add("hidden"); return; }
+
+      const dist = Math.round(haversineMeters(state.playerPos, node));
+      state.navLine = L.polyline([[state.playerPos.lat, state.playerPos.lng], [node.lat, node.lng]], {
+        color: state.navigatingUid ? "#38bdf8" : "#fbbf24", weight: 2.5, dashArray: "6,6", opacity: 0.9
       }).addTo(state.map);
+      pill.classList.remove("hidden");
+      document.getElementById("nav-pill-text").textContent = `${itemName(ITEMS[node.itemId])} • ${dist}m`;
     }
 
-    function selectNode(uid) {
-      state.selectedUid = uid;
-      renderNodeMarkers();
-      refreshSelectedNodeCard();
+    function toggleNavigationToSelected() {
+      if (!state.selectedUid) return;
+      state.navigatingUid = state.navigatingUid === state.selectedUid ? null : state.selectedUid;
+      refreshSelectedNodeCard(); updateNavLine();
     }
+
+    function selectNode(uid) { state.selectedUid = uid; renderNodeMarkers(); refreshSelectedNodeCard(); }
 
     function refreshSelectedNodeCard() {
       const card = document.getElementById("harvest-card");
       const node = state.selectedUid ? getActiveNodes().find((n) => n.uid === state.selectedUid) : null;
-      if (!node || !state.playerPos) {
-        card.classList.add("hidden");
-        return;
-      }
+      if (!node || !state.playerPos) { card.classList.add("hidden"); return; }
+
       const item = ITEMS[node.itemId];
       const dist = Math.round(haversineMeters(state.playerPos, node));
       const range = getHarvestRadius();
-      const rStyle = RARITY_STYLES[item.rarity];
+      const r = RARITY[item.rarity];
 
       card.classList.remove("hidden");
-      document.getElementById("hc-icon").innerHTML = getBotanicalSvg(item.id, rStyle.color, 40);
+      document.getElementById("hc-icon").innerHTML = getSvg(item.kind, r.color, 36);
       const badge = document.getElementById("hc-rarity");
-      badge.textContent = `${rStyle.label} • ${item.kind}`;
-      badge.className = `badge badge-xs font-bold uppercase ${rStyle.badge}`;
-      document.getElementById("hc-name").textContent = item.name;
-      document.getElementById("hc-desc").textContent = item.desc;
-      document.getElementById("hc-dist").textContent = `${dist}m away`;
-      document.getElementById("hc-meta").textContent = `Purity: ${node.purity}%`;
+      badge.textContent = r.label; badge.className = `badge badge-xs font-bold uppercase ${r.badge}`;
+      document.getElementById("hc-kind").textContent = item.kind;
+      document.getElementById("hc-name").textContent = itemName(item);
+      document.getElementById("hc-role").textContent = item.kind === "shard" ? t("roleShard") : item.kind === "herb" ? t("roleHerb") : t("roleFungi");
+      document.getElementById("hc-dist").textContent = `${dist}m`;
+      document.getElementById("hc-meta").textContent = `${node.purity}%`;
+
+      const navBtn = document.getElementById("btn-nav-toggle");
+      navBtn.textContent = state.navigatingUid === node.uid ? t("navStop") : t("navStart");
+      document.getElementById("btn-ext-maps").href = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${state.playerPos.lat},${state.playerPos.lng};${node.lat},${node.lng}`;
 
       const stepBtn = document.getElementById("btn-step-sim");
-      const harvestBtn = document.getElementById("btn-harvest");
+      stepBtn.classList.toggle("hidden", !state.simWalk || dist <= range);
+      stepBtn.textContent = t("stepSim");
 
+      const hBtn = document.getElementById("btn-harvest");
       if (dist <= range) {
-        stepBtn.classList.add("hidden");
-        harvestBtn.disabled = false;
-        harvestBtn.textContent = `HARVEST (${dist}m / ${range}m)`;
-        harvestBtn.className = "btn btn-sm flex-1 min-h-10 font-black tracking-wide bg-amber-500 hover:bg-amber-400 text-slate-950 border-none";
+        hBtn.disabled = false; hBtn.textContent = `${t("harvest")} (${dist}m/${range}m)`;
+        hBtn.className = "btn btn-sm w-full mt-1.5 min-h-10 font-black bg-amber-500 hover:bg-amber-400 text-slate-950 border-none";
       } else {
-        stepBtn.classList.toggle("hidden", !state.simWalk);
-        harvestBtn.disabled = true;
-        harvestBtn.textContent = `${dist - range}m away`;
-        harvestBtn.className = "btn btn-sm flex-1 min-h-10 font-bold bg-emerald-950/80 text-emerald-300/70 border-emerald-500/20";
+        hBtn.disabled = true; hBtn.textContent = `${dist - range}${t("tooFar")}`;
+        hBtn.className = "btn btn-sm w-full mt-1.5 min-h-10 font-bold bg-emerald-950/80 text-emerald-300/70 border-emerald-500/20";
       }
     }
 
@@ -712,61 +676,44 @@
       const node = getActiveNodes().find((n) => n.uid === state.selectedUid);
       if (!node) return;
       const dist = haversineMeters(state.playerPos, node);
-      const targetReach = Math.max(5, getHarvestRadius() - 6);
-      if (dist <= targetReach) return;
-
-      const t = Math.min(1, (dist - targetReach) / dist);
-      const next = {
-        lat: state.playerPos.lat + (node.lat - state.playerPos.lat) * t,
-        lng: state.playerPos.lng + (node.lng - state.playerPos.lng) * t
-      };
-      updatePlayerLocation(next, true);
+      const target = Math.max(5, getHarvestRadius() - 6);
+      if (dist <= target) return;
+      const k = Math.min(1, (dist - target) / dist);
+      updatePlayerLocation({ lat: state.playerPos.lat + (node.lat - state.playerPos.lat) * k, lng: state.playerPos.lng + (node.lng - state.playerPos.lng) * k }, true);
     }
 
-    function closeHarvestCard() {
-      state.selectedUid = null;
-      document.getElementById("harvest-card").classList.add("hidden");
-      renderNodeMarkers();
-    }
+    function closeHarvestCard() { state.selectedUid = null; document.getElementById("harvest-card").classList.add("hidden"); renderNodeMarkers(); }
 
     function harvestSelectedNode() {
       const node = state.selectedUid ? getActiveNodes().find((n) => n.uid === state.selectedUid) : null;
-      if (!node || !state.playerPos) return;
-      if (haversineMeters(state.playerPos, node) > getHarvestRadius()) return;
-
+      if (!node || !state.playerPos || haversineMeters(state.playerPos, node) > getHarvestRadius()) return;
       const item = ITEMS[node.itemId];
       let qty = 1;
       if (item.kind !== "shard" && state.restoredRelics.includes("sickle") && Math.random() < 0.35) qty = 2;
       state.inventory[item.id] = (state.inventory[item.id] || 0) + qty;
-
       if (item.kind === "fungi" && state.restoredRelics.includes("loom") && Math.random() < 0.25) {
         const shards = Object.values(ITEMS).filter((i) => i.kind === "shard");
-        const bonus = shards[Math.floor(Math.random() * shards.length)];
-        state.inventory[bonus.id] = (state.inventory[bonus.id] || 0) + 1;
+        const b = shards[Math.floor(Math.random() * shards.length)];
+        state.inventory[b.id] = (state.inventory[b.id] || 0) + 1;
       }
-
       state.harvestedIds.push(node.uid);
+      if (state.navigatingUid === node.uid) state.navigatingUid = null;
       state.selectedUid = null;
-      playHarvestChime();
-      navigator.vibrate?.([60, 40, 90]);
-      saveState();
-      updateHud();
-      renderNodeMarkers();
-      closeHarvestCard();
+      playChime(); navigator.vibrate?.([60, 40, 90]);
+      saveState(); updateHud(); renderNodeMarkers(); closeHarvestCard();
     }
 
     function getHarvestRadius() {
       let r = 30;
       if (state.restoredRelics.includes("moondial")) r += 15;
       if (state.restoredRelics.includes("compass")) r += 10;
-      if (state.activeBuff && state.activeBuff.type === "range" && state.activeBuff.expires > Date.now()) r *= 2;
+      if (state.activeBuff?.type === "range" && state.activeBuff.expires > Date.now()) r *= 2;
       return r;
     }
-
     function getFogClearRadius() {
       let r = 45;
       if (state.restoredRelics.includes("astrolabe")) r *= 1.5;
-      if (state.activeBuff && state.activeBuff.type === "fog" && state.activeBuff.expires > Date.now()) r *= 1.75;
+      if (state.activeBuff?.type === "fog" && state.activeBuff.expires > Date.now()) r *= 1.75;
       return r;
     }
 
@@ -774,50 +721,61 @@
       const pill = document.getElementById("buff-pill");
       if (!state.activeBuff || state.activeBuff.expires <= Date.now()) {
         if (state.activeBuff) { state.activeBuff = null; saveState(); }
-        pill.classList.add("hidden");
-        return;
+        pill.classList.add("hidden"); return;
       }
-      const remSec = Math.ceil((state.activeBuff.expires - Date.now()) / 1000);
-      document.getElementById("buff-text").textContent = `${state.activeBuff.name} (${Math.floor(remSec / 60)}:${String(remSec % 60).padStart(2, "0")})`;
+      const rem = Math.ceil((state.activeBuff.expires - Date.now()) / 1000);
+      document.getElementById("buff-text").textContent = `${state.activeBuff.name} ${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, "0")}`;
       pill.classList.remove("hidden");
     }
 
     function renderSatchel() {
       const grid = document.getElementById("satchel-grid");
-      const entries = Object.entries(state.inventory).filter(([, count]) => count > 0);
-      if (!entries.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-emerald-200/60">Satchel is empty. Walk nearby paths to forage!</div>`;
-        return;
-      }
-      grid.innerHTML = entries.map(([id, count]) => {
-        const item = ITEMS[id];
-        const rStyle = RARITY_STYLES[item.rarity];
+      const entries = Object.entries(state.inventory).filter(([, c]) => c > 0);
+      grid.innerHTML = entries.length ? entries.map(([id, c]) => {
+        const item = ITEMS[id], r = RARITY[item.rarity];
         return `
           <div class="bg-black/40 border border-emerald-500/25 rounded-xl p-2.5 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between">
-                ${getBotanicalSvg(id, rStyle.color, 26)}
-                <span class="font-mono text-xs font-black text-white">x${count}</span>
+                ${getSvg(id, r.color, 24)}
+                <span class="font-mono text-xs font-black text-white">x${c}</span>
               </div>
-              <div class="font-bold text-xs text-white mt-1.5 truncate">${item.name}</div>
-              <div class="text-[10px] uppercase font-bold" style="color:${rStyle.color}">${rStyle.label}</div>
+              <div class="font-bold text-xs text-white mt-1 truncate">${itemName(item)}</div>
+              <div class="text-[10px] font-bold" style="color:${r.color}">${r.label} • ${item.kind}</div>
             </div>
-            <button onclick="packageTradeCode('${id}')" class="btn btn-xs btn-ghost border border-emerald-500/25 mt-2 text-[10px] text-emerald-200">Gift Code</button>
-          </div>
-        `;
-      }).join("");
+            <button onclick="packageGift('${id}')" class="btn btn-xs btn-ghost border border-amber-400/30 mt-2 text-[10px] text-amber-200">Gift (-1)</button>
+          </div>`;
+      }).join("") : `<div class="col-span-full text-center py-6 text-xs text-emerald-200/60">Empty</div>`;
+
+      const pBox = document.getElementById("pending-gifts-box");
+      const pList = document.getElementById("pending-gifts-list");
+      pBox.classList.toggle("hidden", !state.pendingGifts.length);
+      pList.innerHTML = state.pendingGifts.map((g, i) => `
+        <div class="flex items-center justify-between bg-black/40 border border-amber-400/25 rounded-lg px-2.5 py-1.5 text-[11px] font-mono">
+          <span class="truncate">${g.code}</span>
+          <button onclick="refundGift(${i})" class="btn btn-ghost btn-xs text-rose-300">Undo</button>
+        </div>`).join("");
     }
 
-    function packageTradeCode(itemId) {
-      if ((state.inventory[itemId] || 0) <= 0) return;
+    function packageGift(itemId) {
+      if (!(state.inventory[itemId] > 0)) return;
+      if (!confirm(t("giftConfirm"))) return;
       state.inventory[itemId] -= 1;
-      saveState(); updateHud(); renderSatchel();
       const sig = Math.abs(itemId.split("").reduce((a, c) => a + c.charCodeAt(0), 0) * 17).toString(36).toUpperCase();
       const code = `VR-${itemId.toUpperCase()}-${sig}`;
+      state.pendingGifts.push({ itemId, code });
       navigator.clipboard?.writeText(code);
+      saveState(); updateHud(); renderSatchel();
       const fb = document.getElementById("trade-feedback");
-      fb.textContent = `Copied: ${code}`;
-      fb.classList.remove("hidden");
+      fb.textContent = `Copied: ${code}`; fb.classList.remove("hidden");
+    }
+
+    function refundGift(index) {
+      const g = state.pendingGifts[index];
+      if (!g) return;
+      state.pendingGifts.splice(index, 1);
+      state.inventory[g.itemId] = (state.inventory[g.itemId] || 0) + 1;
+      saveState(); updateHud(); renderSatchel();
     }
 
     function redeemTradeCode() {
@@ -825,75 +783,65 @@
       const raw = input.value.trim().toUpperCase();
       const fb = document.getElementById("trade-feedback");
       const parts = raw.split("-");
-      const itemId = parts[1]?.toLowerCase();
-      const sig = itemId ? Math.abs(itemId.split("").reduce((a, c) => a + c.charCodeAt(0), 0) * 17).toString(36).toUpperCase() : "";
-      if (parts.length !== 3 || parts[0] !== "VR" || !ITEMS[itemId] || parts[2] !== sig) {
-        fb.textContent = "Invalid trade code.";
-        fb.classList.remove("hidden");
-        return;
+      const id = parts[1]?.toLowerCase();
+      const sig = id ? Math.abs(id.split("").reduce((a, c) => a + c.charCodeAt(0), 0) * 17).toString(36).toUpperCase() : "";
+      if (parts.length !== 3 || parts[0] !== "VR" || !ITEMS[id] || parts[2] !== sig) {
+        fb.textContent = "Invalid code."; fb.classList.remove("hidden"); return;
       }
-      state.inventory[itemId] = (state.inventory[itemId] || 0) + 1;
+      state.inventory[id] = (state.inventory[id] || 0) + 1;
       input.value = "";
       saveState(); updateHud(); renderSatchel();
-      fb.textContent = `Claimed 1x ${ITEMS[itemId].name}!`;
-      fb.classList.remove("hidden");
+      fb.textContent = `+1 ${itemName(ITEMS[id])}`; fb.classList.remove("hidden");
     }
 
     function renderAlchemy() {
-      const ownedForage = Object.entries(state.inventory).filter(([id, count]) => count > 0 && ITEMS[id]?.kind !== "shard");
-      const opts = ownedForage.length
-        ? ownedForage.map(([id, count]) => `<option value="${id}">${ITEMS[id].name} (x${count})</option>`).join("")
-        : `<option value="">No herbs/fungi</option>`;
+      const owned = Object.entries(state.inventory).filter(([id, c]) => c > 0 && ITEMS[id]?.kind !== "shard");
+      const opts = owned.length ? owned.map(([id, c]) => `<option value="${id}">${itemName(ITEMS[id])} (x${c})</option>`).join("") : `<option value="">-</option>`;
       document.getElementById("mortar-slot-1").innerHTML = opts;
       document.getElementById("mortar-slot-2").innerHTML = opts;
-      if (ownedForage.length > 1) document.getElementById("mortar-slot-2").selectedIndex = 1;
+      if (owned.length > 1) document.getElementById("mortar-slot-2").selectedIndex = 1;
 
       document.getElementById("grimoire-list").innerHTML = POTION_RECIPES.map((rec) => {
         const known = state.discoveredRecipes.includes(rec.id);
+        const ing = rec.ingredients.map((id) => itemName(ITEMS[id])).join(" + ");
         return `
-          <div class="bg-black/35 border border-emerald-500/20 rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-xs text-purple-300">${known ? rec.name : "??? Formula"}</div>
-              <div class="text-[11px] text-emerald-100/75">${known ? rec.desc : "Combine 2 ingredients in the Mortar."}</div>
+          <div class="bg-black/40 border border-purple-400/25 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-xs text-purple-300 truncate">${known ? (rec.name[state.lang] || rec.name.en) : "???"}</div>
+              <div class="text-[10px] text-emerald-100/75">${known ? `${ing} • ${rec.perk[state.lang] || rec.perk.en}` : ing}</div>
             </div>
-            ${known ? `<button onclick="quickBrew('${rec.id}')" class="btn btn-xs btn-outline border-purple-400/50 text-purple-200">Brew</button>` : ""}
-          </div>
-        `;
+            ${known ? `<button onclick="quickBrew('${rec.id}')" class="btn btn-xs btn-outline border-purple-400/50 text-purple-200 shrink-0">${t("brew")}</button>` : ""}
+          </div>`;
       }).join("");
 
       document.getElementById("artifacts-list").innerHTML = ARTIFACTS.map((art) => {
-        const restored = state.restoredRelics.includes(art.id);
-        const canRestore = !restored && art.shards.every((s) => (state.inventory[s] || 0) > 0);
+        const done = state.restoredRelics.includes(art.id);
+        const ownedCount = done ? 3 : art.shards.filter((s) => (state.inventory[s] || 0) > 0).length;
+        const canRestore = !done && ownedCount === 3;
         return `
-          <div class="bg-black/40 border ${restored ? "border-amber-400/60" : "border-emerald-500/25"} rounded-xl p-3">
-            <div class="flex items-center justify-between">
-              <span class="font-black text-sm ${restored ? "text-amber-300" : "text-white"}">${art.name}</span>
-              <span class="badge badge-xs ${restored ? "badge-warning" : "badge-outline"}">${restored ? "ACTIVE" : "3 Shards"}</span>
+          <div class="bg-black/40 border ${done ? "border-amber-400/60" : "border-emerald-500/25"} rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="${done ? "text-amber-300" : "text-white"}">${art.name}</span>
+              <span class="font-mono text-emerald-300">${ownedCount}/3</span>
             </div>
-            <p class="text-xs text-emerald-100/80 mt-1">${art.perk}</p>
-            <div class="flex flex-wrap gap-1 mt-2">
-              ${art.shards.map((s) => `<span class="badge badge-xs ${((state.inventory[s] || 0) > 0 || restored) ? "badge-success" : "badge-ghost opacity-50"}">${ITEMS[s].name}</span>`).join("")}
-            </div>
-            ${canRestore ? `<button onclick="restoreArtifact('${art.id}')" class="btn btn-xs btn-warning w-full mt-2.5 font-bold">Restore Relic</button>` : ""}
-          </div>
-        `;
+            <progress class="progress ${done ? "progress-warning" : "progress-success"} w-full h-1.5 mt-1.5" value="${ownedCount}" max="3"></progress>
+            <div class="text-[10px] text-emerald-100/75 mt-1">${art.perk}</div>
+            ${canRestore ? `<button onclick="restoreArtifact('${art.id}')" class="btn btn-xs btn-warning w-full mt-2 font-bold">Restore</button>` : ""}
+          </div>`;
       }).join("");
     }
 
     function brewFromMortar() {
-      const a = document.getElementById("mortar-slot-1").value;
-      const b = document.getElementById("mortar-slot-2").value;
+      const a = document.getElementById("mortar-slot-1").value, b = document.getElementById("mortar-slot-2").value;
       const msg = document.getElementById("mortar-msg");
       if (!a || !b) return;
-      if (a === b && (state.inventory[a] || 0) < 2) {
-        msg.textContent = "Need 2 of that ingredient."; msg.classList.remove("hidden"); return;
-      }
+      if (a === b && (state.inventory[a] || 0) < 2) { msg.textContent = "x2"; msg.classList.remove("hidden"); return; }
       const match = POTION_RECIPES.find((r) => (r.ingredients[0] === a && r.ingredients[1] === b) || (r.ingredients[0] === b && r.ingredients[1] === a));
-      if (!match) { msg.textContent = "No reaction—try another pair."; msg.classList.remove("hidden"); return; }
+      if (!match) { msg.textContent = "No match"; msg.classList.remove("hidden"); return; }
       state.inventory[a] -= 1; state.inventory[b] -= 1;
       if (!state.discoveredRecipes.includes(match.id)) state.discoveredRecipes.push(match.id);
       activatePotion(match);
-      msg.textContent = `Brewed ${match.name}!`; msg.classList.remove("hidden");
+      msg.textContent = `${match.name[state.lang] || match.name.en} OK`; msg.classList.remove("hidden");
       renderAlchemy();
     }
 
@@ -903,8 +851,7 @@
       const [a, b] = rec.ingredients;
       if ((state.inventory[a] || 0) < 1 || (state.inventory[b] || 0) < 1) return;
       state.inventory[a] -= 1; state.inventory[b] -= 1;
-      activatePotion(rec);
-      renderAlchemy();
+      activatePotion(rec); renderAlchemy();
     }
 
     function activatePotion(rec) {
@@ -914,21 +861,15 @@
         const shards = Object.values(ITEMS).filter((i) => i.kind === "shard");
         state.worldCells[key] = state.worldCells[key] || [];
         for (let i = 0; i < 4; i++) {
-          const angle = (i * 90 * Math.PI) / 180;
-          const dist = 35 + i * 20;
-          const shard = shards[Math.floor(Math.random() * shards.length)];
-          state.worldCells[key].push({
-            uid: `astral_${Date.now()}_${i}`,
-            lat: state.playerPos.lat + (Math.cos(angle) * dist) / 111320,
-            lng: state.playerPos.lng + (Math.sin(angle) * dist) / (111320 * Math.cos((state.playerPos.lat * Math.PI) / 180)),
-            itemId: shard.id, purity: 99
-          });
+          const ang = (i * 90 * Math.PI) / 180, dist = 35 + i * 20;
+          const s = shards[Math.floor(Math.random() * shards.length)];
+          state.worldCells[key].push({ uid: `astral_${Date.now()}_${i}`, lat: state.playerPos.lat + (Math.cos(ang) * dist) / 111320, lng: state.playerPos.lng + (Math.sin(ang) * dist) / (111320 * Math.cos((state.playerPos.lat * Math.PI) / 180)), itemId: s.id, purity: 99 });
         }
         renderNodeMarkers();
       } else {
-        state.activeBuff = { name: rec.name, type: rec.effectType, expires: Date.now() + rec.durationMin * mult * 60 * 1000 };
+        state.activeBuff = { name: rec.name[state.lang] || rec.name.en, type: rec.effectType, expires: Date.now() + rec.durationMin * mult * 60 * 1000 };
       }
-      saveState(); updateHud(); tickBuffTimer(); playHarvestChime();
+      saveState(); updateHud(); tickBuffTimer(); playChime();
     }
 
     function restoreArtifact(artId) {
@@ -936,14 +877,47 @@
       if (!art || state.restoredRelics.includes(artId) || !art.shards.every((s) => (state.inventory[s] || 0) > 0)) return;
       art.shards.forEach((s) => { state.inventory[s] -= 1; });
       state.restoredRelics.push(artId);
-      saveState(); updateHud(); renderAlchemy(); drawFogOfWar(); playHarvestChime();
+      saveState(); updateHud(); renderAlchemy(); drawFogOfWar(); playChime();
+    }
+
+    function filterCodex(f) {
+      state.codexFilter = f;
+      ["all", "flora", "shard"].forEach((k) => document.getElementById(`cf-${k}`).className = `btn btn-xs ${k === f ? "btn-success" : "btn-ghost border-emerald-500/30"}`);
+      renderCodex();
+    }
+
+    function renderCodex() {
+      const list = Object.values(ITEMS).filter((item) => {
+        if (state.codexFilter === "flora") return item.kind !== "shard";
+        if (state.codexFilter === "shard") return item.kind === "shard";
+        return true;
+      });
+      document.getElementById("codex-list").innerHTML = list.map((item) => {
+        const r = RARITY[item.rarity];
+        const owned = state.inventory[item.id] || 0;
+        const relicDone = item.relic && state.restoredRelics.includes(item.relic);
+        const role = item.kind === "shard" ? (ARTIFACTS.find((a) => a.id === item.relic)?.name || "Relic") : t(item.kind === "herb" ? "roleHerb" : "roleFungi");
+        return `
+          <div class="bg-black/40 border border-emerald-500/20 rounded-xl p-2.5 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-black/50 flex items-center justify-center shrink-0" style="border:1px solid ${r.color}55">${getSvg(item.kind, r.color, 22)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-xs text-white truncate">${itemName(item)}</span>
+                <span class="font-mono text-[11px] font-bold text-emerald-300">${relicDone ? "✓" : `x${owned}`}</span>
+              </div>
+              <div class="text-[10px] text-emerald-100/70">${r.label} • ${role}</div>
+            </div>
+          </div>`;
+      }).join("");
     }
 
     function switchView(tab) {
       document.getElementById("modal-satchel").classList.toggle("modal-open", tab === "satchel");
       document.getElementById("modal-alchemy").classList.toggle("modal-open", tab === "alchemy");
+      document.getElementById("modal-codex").classList.toggle("modal-open", tab === "codex");
       if (tab === "satchel") renderSatchel();
       if (tab === "alchemy") renderAlchemy();
+      if (tab === "codex") renderCodex();
     }
 
     function switchAlchemyTab(sub) {
@@ -958,39 +932,32 @@
       document.getElementById("hud-relics").textContent = `${state.restoredRelics.length}/${ARTIFACTS.length}`;
       document.getElementById("relic-tab-count").textContent = `${state.restoredRelics.length}/${ARTIFACTS.length}`;
       document.getElementById("hud-nodes").textContent = String(getActiveNodes().length);
-      document.getElementById("nav-satchel-count").textContent = Object.values(state.inventory).reduce((a, b) => a + b, 0);
+      const count = Object.values(state.inventory).reduce((a, b) => a + b, 0);
+      const el = document.getElementById("nav-satchel-count");
+      if (el) el.textContent = String(count);
     }
 
-    function centerOnPlayer() {
-      if (state.playerPos && state.map) state.map.setView([state.playerPos.lat, state.playerPos.lng], 16);
+    function centerOnPlayer() { if (state.playerPos && state.map) state.map.setView([state.playerPos.lat, state.playerPos.lng], 16); }
+
+    function getSvg(kind, color, size) {
+      if (kind === "shard") return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9"><polygon points="12 2 19 8 16 21 8 21 5 8 12 2"/><circle cx="12" cy="12" r="2.5"/></svg>`;
+      if (kind === "herb") return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9"><path d="M12 21V7"/><path d="M12 14c-4 0-7-2.5-7-6 3.5 0 6 2 7 6Z"/><path d="M12 11c4 0 7-2.5 7-6-3.5 0-6 2-7 6Z"/></svg>`;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9"><path d="M4 13c0-5 3.6-9 8-9s8 4 8 9H4Z"/><path d="M10 13v6a2 2 0 0 0 4 0v-6"/></svg>`;
     }
 
-    function getBotanicalSvg(itemId, color, size) {
-      const item = ITEMS[itemId];
-      if (item?.kind === "shard") return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8"><polygon points="12 2 19 8 16 21 8 21 5 8 12 2"/><circle cx="12" cy="12" r="2.5"/></svg>`;
-      if (item?.kind === "herb") return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8"><path d="M12 21V7"/><path d="M12 14c-4 0-7-2.5-7-6 3.5 0 6 2 7 6Z"/><path d="M12 11c4 0 7-2.5 7-6-3.5 0-6 2-7 6Z"/></svg>`;
-      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8"><path d="M4 13c0-5 3.6-9 8-9s8 4 8 9H4Z"/><path d="M10 13v6a2 2 0 0 0 4 0v-6"/></svg>`;
-    }
-
-    function playHarvestChime() {
+    function playChime() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
         osc.frequency.setValueAtTime(523.25, ctx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.18);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.36);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.36);
       } catch (_) {}
     }
 
     function haversineMeters(a, b) {
-      const R = 6371000;
-      const dLat = ((b.lat - a.lat) * Math.PI) / 180;
-      const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+      const R = 6371000, dLat = ((b.lat - a.lat) * Math.PI) / 180, dLng = ((b.lng - a.lng) * Math.PI) / 180;
       const h = Math.sin(dLat / 2) ** 2 + Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
       return 2 * R * Math.asin(Math.sqrt(h));
     }

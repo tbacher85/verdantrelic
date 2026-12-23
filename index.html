@@ -1676,7 +1676,7 @@ const keep=()=>localStorage.setItem('vr_fun',JSON.stringify(F));
 function newDay(){const d=new Date().toDateString();if(F.day===d)return;
  const y=new Date(Date.now()-864e5).toDateString(),h=new Set(state.harvestedIds);
  for(const k in state.worldCells)state.worldCells[k]=state.worldCells[k].filter(n=>!(/^(ping|astral|new)_/.test(n.uid)&&h.has(n.uid)));
- state.harvestedIds=[];F.streak=F.day===y?F.streak+1:1;Object.assign(F,{day:d,q:[0,0,0],claimed:false,m0:state.totalMeters});keep();saveState()}
+ state.harvestedIds=[];F.streak=F.streak+1;Object.assign(F,{day:d,q:[0,0,0],claimed:false,m0:state.totalMeters});keep();saveState()}
 const sheet=h=>{const e=document.getElementById('vr-sheet');e.firstChild.innerHTML=h+`<button class="btn btn-sm btn-success w-full mt-3" onclick="document.getElementById('vr-sheet').style.display='none'">OK</button>`;e.style.display='flex'};
 let tt;function toast(h){const e=document.getElementById('vr-toast');e.innerHTML=h;clearTimeout(tt);tt=setTimeout(()=>e.innerHTML='',2800)}
 function burst(){for(let i=0;i<14;i++){const p=document.createElement('div');p.className='vr-p';p.textContent=['\u2728','\ud83c\udf43','\ud83d\udca7'][i%3];document.body.append(p);setTimeout(()=>{p.style.transform=`translate(${Math.cos(i)*140}px,${Math.sin(i)*140}px)`;p.style.opacity=0},20);setTimeout(()=>p.remove(),900)}navigator.vibrate?.(40)}
@@ -1714,6 +1714,57 @@ const O=openEntryModal;openEntryModal=function(id){O(id);const it=ITEMS[id],f=FA
  document.getElementById('entry-body').insertAdjacentHTML('beforeend',`<div class="vr-row">\ud83d\udca1 ${f?f[li()]:`${T('Collect all 3 pieces of','R\u00e9unissez les 3 \u00e9clats :','Sammle alle 3 Teile:')} ${loc(a.name)} \u2192 ${loc(a.perk)}`}</div>`)};
 function bar(){const e=document.getElementById('vr-bar');if(!e)return;const n=inReach().length;e.innerHTML=`<button onclick="quests()">\ud83c\udfaf ${goals().filter(g=>g[1]>=g[2]).length}/3 \u00b7 \ud83c\udf30 ${F.pod}/5</button><button onclick="ladder()">\ud83c\udfc5 ${T('Ranks','Rangs','R\u00e4nge')}</button><button onclick="guide()">\u2753</button>${n?`<button id="vr-all" onclick="gatherAll()">${T('Gather','R\u00e9colter','Sammeln')} ${n}</button>`:''}`}
 window.addEventListener('DOMContentLoaded',()=>{newDay();const d=document.createElement('div');d.id='vr-bar';document.querySelector('header').append(d);bar();sprout();setInterval(()=>{newDay();bar()},5000);if(!F.intro){F.intro=1;keep();guide()}});
+</script>
+<script>let G=Object.assign({ch:0,plants:0,found:0,swap:0,seek:null,used:[],mine:[]},JSON.parse(localStorage.getItem('vr_path')||'{}'));
+const put=()=>localStorage.setItem('vr_path',JSON.stringify(G)),has=id=>state.inventory[id]||0,buff=t=>state.activeBuff?.type===t&&state.activeBuff.expires>Date.now();
+const goalRelic=()=>ARTIFACTS.find(a=>!state.restoredRelics.includes(a.id));
+const need=()=>goalRelic()?.shards.find(s=>!has(s));
+POTION_RECIPES.push({id:'night_bloom',name:{en:'Night Bloom',fr:'Fleur de Nuit',de:'Nachtbl\u00fcte'},ingredients:['eclipse_spore','wild_sage'],effectType:'xp',durationMin:20,perk:{en:'Bonus XP',fr:'XP bonus',de:'Bonus-XP'}});
+const DOES={root_stride:['Gather from twice as far.','R\u00e9coltez deux fois plus loin.','Doppelte Sammelweite.'],owl_sight:['See 30 finds instead of 12.','Voyez 30 trouvailles au lieu de 12.','30 statt 12 Funde sichtbar.'],lantern_oil:['Clear more fog as you walk.','Dissipez plus de brouillard.','Mehr Nebel lichten.'],astral_nectar:['Conjure shards for your current relic.','Fait appara\u00eetre des \u00e9clats de la relique en cours.','Beschw\u00f6rt Splitter des aktuellen Relikts.'],night_bloom:['+15 XP on every harvest.','+15 XP par r\u00e9colte.','+15 XP je Ernte.']};
+
+/* fewer finds, one relic at a time */
+const A0=getActiveNodes;getActiveNodes=function(){const p=state.playerPos,a=goalRelic();let l=A0().filter(n=>{const it=ITEMS[n.itemId];if(it.kind!=='shard'||it.relic===a?.id)return true;if(a&&/^(ping|astral)_/.test(n.uid)){n.itemId=need()||a.shards[0];return true}return false});
+ if(!p)return l;l.sort((x,y)=>haversineMeters(p,x)-haversineMeters(p,y));if(G.seek)return l.filter(n=>n.itemId===G.seek).slice(0,1);
+ const cap=buff('sight')?30:state.restoredRelics.includes('crown')?20:12;return l.filter((n,i)=>i<cap||n.uid===state.selectedUid)};
+function seek(id){const p=state.playerPos;if(!p)return;G.seek=id;put();document.getElementById('vr-sheet').style.display='none';switchView('radar');
+ let n=getActiveNodes()[0];if(!n){const k=cellKeyFor(p.lat,p.lng),g=Math.random()*6.28,d=130;n={uid:'new_'+Date.now(),lat:p.lat+Math.cos(g)*d/111320,lng:p.lng+Math.sin(g)*d/(111320*Math.cos(p.lat*Math.PI/180)),itemId:id,purity:95};(state.worldCells[k]=state.worldCells[k]||[]).push(n)}
+ state.selectedUid=n.uid;state.map.fitBounds([[p.lat,p.lng],[n.lat,n.lng]],{padding:[60,140],maxZoom:17});saveState();renderNodeMarkers();refreshSelectedNodeCard();bar()}
+const fb=id=>`<button class="btn btn-xs btn-warning" onclick="seek('${id}')">${T('Find','Trouver','Finden')}</button>`;
+
+/* the path */
+const TASK=[['Harvest 3 plants','R\u00e9coltez 3 plantes','Sammle 3 Pflanzen'],['Brew your first potion','Brassez votre premi\u00e8re potion','Braue deinen ersten Trank'],['Use Find, then harvest it','Utilisez Trouver, puis r\u00e9coltez','Nutze Finden und ernte es'],['Restore your first relic','Restaurez une relique','Stelle ein Relikt her'],['Share or redeem a friend code','Partagez ou validez un code ami','Teile oder l\u00f6se einen Code ein'],['Restore all 8 relics','Restaurez les 8 reliques','Alle 8 Relikte herstellen'],['The grove is awake','Le bosquet est \u00e9veill\u00e9','Der Hain ist erwacht']];
+const done=()=>[G.plants>=3,Object.values(state.brewCounts).some(v=>v>0),G.found,state.restoredRelics.length>0,G.swap,state.restoredRelics.length>=8];
+const ranks=()=>RANKS.forEach((r,i)=>r.minXp=i<=G.ch?0:1e9);ranks();
+function step(){const d=done(),b=G.ch;while(G.ch<6&&d[G.ch])G.ch++;if(G.ch>b){ranks();put();F.rank=G.ch;keep();updateHud();sheet(`<h2 class="text-lg font-black">\ud83e\uddd9 ${loc(RANKS[G.ch])}</h2><p>${T('Well done. The grove stirs. Next:','Bravo. Le bosquet fr\u00e9mit. Ensuite :','Gut gemacht. Der Hain regt sich. Als N\u00e4chstes:')} <b>${T(...TASK[G.ch])}</b></p>`)}}
+function ladder(){sheet(`<h2 class="text-lg font-black">${T('Your grove','Votre bosquet','Dein Hain')}</h2><div style="text-align:center;background:#052e1c;border-radius:14px;padding:8px;font-size:${20+G.ch*3}px">${'\ud83c\udf33'.repeat(G.ch+1)}<div style="display:grid;grid-template-columns:repeat(4,1fr)">${ARTIFACTS.map(a=>`<img src="${ART_SRC[a.shards[1]]}" alt="" style="margin:auto;width:48px;${state.restoredRelics.includes(a.id)?'filter:drop-shadow(0 0 8px gold)':'filter:grayscale(1);opacity:.3'}">`).join('')}</div></div>`+TASK.slice(0,6).map((t,i)=>`<div class="vr-row" style="opacity:${i<=G.ch?1:.45}">${i<G.ch?'\u2705':i===G.ch?'\ud83d\udc49':'\ud83d\udd12'} <span><b>${loc(RANKS[i])}</b><br>${T(...t)}</span></div>`).join(''))}
+function guide(){sheet(`<h2 class="text-lg font-black">\ud83e\uddd9 ${T('The grove is asleep','Le bosquet dort','Der Hain schl\u00e4ft')}</h2><p>${T('Wake it by walking, learning its plants and restoring its relics. Plants make potions. Potions help you search. 3 shards make a relic. Relics wake your grove. Tap Find to locate anything. Dewdrops buy shard pings in the Bag.','R\u00e9veillez-le en marchant. Les plantes font des potions, qui aident \u00e0 chercher. 3 \u00e9clats font une relique qui r\u00e9veille le bosquet. Touchez Trouver pour tout localiser. Les gouttes ach\u00e8tent des \u00e9clats dans le Sac.','Wecke ihn durch Gehen. Pflanzen ergeben Tr\u00e4nke, die beim Suchen helfen. 3 Splitter ergeben ein Relikt, das den Hain weckt. Mit Finden ortest du alles. Tropfen kaufen Splitter in der Tasche.')}</p>`+Object.keys(FLORA).map(id=>`<div class="vr-row"><img src="${ART_SRC[id]}" alt=""><div style="flex:1"><b>${loc(ITEMS[id].name)}</b> (${has(id)})<br>${T('Potion','Potion','Trank')}: ${POTION_RECIPES.filter(r=>r.ingredients.includes(id)).map(r=>loc(r.name)).join(', ')}<br><small>\ud83d\udca1 ${FACTS[id][li()]}</small></div>${fb(id)}</div>`).join('')+`<p class="mt-2">\u26a0\ufe0f ${T('Watch the road. Never eat wild finds because of a game.','Regardez la route. Ne mangez rien sur la foi d\u2019un jeu.','Achte auf den Verkehr. Iss nichts wegen eines Spiels.')}</p>`)}
+
+/* potion cards */
+const RA=renderAlchemy;renderAlchemy=function(){RA();document.getElementById('grimoire-list').innerHTML=POTION_RECIPES.map(r=>{const ok=r.ingredients.every(has);return `<div class="vr-row" style="display:block"><b>${loc(r.name)}</b><br>${T(...DOES[r.id])} ${r.effectType==='transmute'?'':'('+r.durationMin+'+ min)'}${r.ingredients.map(i=>`<div class="vr-row"><img src="${ART_SRC[i]}" alt=""><span style="flex:1">${has(i)?'\u2705':'\u274c'} ${loc(ITEMS[i].name)} (${has(i)})</span>${has(i)?'':fb(i)}</div>`).join('')}${ok?`<button class="btn btn-sm btn-primary w-full mt-2" onclick="loadAndBrew('${r.id}')">${t('brew')}</button>`:''}</div>`}).join('')};
+
+/* harvest: path, Find, loom, night bloom */
+const H2=harvestSelectedNode;harvestSelectedNode=function(){const n=getActiveNodes().find(x=>x.uid===state.selectedUid),b=state.harvestedIds.length;H2();if(state.harvestedIds.length===b)return;
+ if(ITEMS[n.itemId].kind!=='shard')G.plants++;if(n.itemId===G.seek){G.seek=null;G.found=1}
+ if(buff('xp'))state.xp+=15;if(state.restoredRelics.includes('loom')&&need()&&Math.random()<.25){const s=need();state.inventory[s]=has(s)+1}put();saveState();updateHud();renderNodeMarkers();bar()};
+function gift(){const id=need()||'eclipse_spore';state.inventory[id]=has(id)+1;return ITEMS[id]}
+const B2=brewFromMortar;brewFromMortar=function(){B2();bar()};
+const RS=restoreArtifact;restoreArtifact=function(a){RS(a);bar()};
+
+/* quiet popups */
+const big=toast;toast=function(h){big(/\ud83c\udd95|\ud83c\udf81|\ud83c\udf30/.test(h)?h:`<small>${h.replace(/<img[^>]*>/,'')}</small>`)};
+function burst(){navigator.vibrate?.(40)}
+
+/* single-use codes */
+const sum=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36).toUpperCase();
+function packageGift(id){if(!has(id)||!confirm(t('giftConfirm')))return;const body=`VR2.${id}.${Math.random().toString(36).slice(2,8)}`.toUpperCase(),code=body+'.'+sum(body);state.inventory[id]--;state.pendingGifts.push({itemId:id,code});G.mine.push(code);G.swap=1;put();saveState();updateHud();renderSatchel();
+ if(navigator.share)navigator.share({text:code}).catch(()=>{});else navigator.clipboard?.writeText(code);const f=document.getElementById('trade-feedback');f.textContent=code;f.classList.remove('hidden');bar()}
+function redeemTradeCode(){const i=document.getElementById('input-trade-code'),c=i.value.trim().toUpperCase(),f=document.getElementById('trade-feedback'),p=c.split('.'),id=p[1]?.toLowerCase(),ok=p.length===4&&p[0]==='VR2'&&ITEMS[id]&&sum(p.slice(0,3).join('.'))===p[3]&&!G.used.includes(c)&&!G.mine.includes(c);f.classList.remove('hidden');
+ if(!ok){f.textContent=T('Code invalid, yours, or already used.','Code invalide, \u00e0 vous ou d\u00e9j\u00e0 utilis\u00e9.','Code ung\u00fcltig, eigener oder benutzt.');return}G.used.push(c);G.swap=1;state.inventory[id]=has(id)+1;i.value='';f.textContent='+1 '+loc(ITEMS[id].name);put();saveState();updateHud();renderSatchel();bar()}
+
+function bar(){const e=document.getElementById('vr-bar');if(!e)return;step();const n=inReach().length,c=G.ch,s=need(),brew=POTION_RECIPES[0].ingredients;
+ const want=G.seek||(c===1?brew.find(i=>!has(i)):c>=2&&s);
+ e.style.flexWrap='wrap';e.innerHTML=`<div class="vr-row" style="width:100%;margin:0;background:#0b1f1a"><span style="flex:1">\ud83d\udc49 ${T(...TASK[c])}${want?': '+loc(ITEMS[want].name):''}</span>${want?fb(want):c===1?`<button class="btn btn-xs btn-warning" onclick="switchView('alchemy')">${t('brew')}</button>`:''}${G.seek?`<button onclick="G.seek=null;put();renderNodeMarkers();bar()">\u2715</button>`:''}</div><button onclick="ladder()">\ud83c\udf33 ${T('Grove','Bosquet','Hain')}</button><button onclick="guide()">\ud83e\uddd9 Guide</button><button onclick="quests()">\ud83c\udfaf ${goals().filter(g=>g[1]>=g[2]).length}/3</button>${n?`<button id="vr-all" onclick="gatherAll()">${T('Gather','R\u00e9colter','Sammeln')} ${n}</button>`:''}`}
+window.addEventListener('DOMContentLoaded',()=>{for(const i of ['btn-reseed','cf-habitats'])document.getElementById(i).style.display='none';bar();renderNodeMarkers()});
 </script>
 </body>
 </html>

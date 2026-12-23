@@ -689,7 +689,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       background: var(--bg-forest); color: #e2f1ec; touch-action: manipulation;
     }
     #map { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 1; background: #071310; }
-    .leaflet-tile-pane { filter: invert(92%) hue-rotate(128deg) saturate(140%) brightness(84%) contrast(106%); }
+    .leaflet-tile-pane { filter: invert(92%) hue-rotate(128deg) saturate(140%) brightness(125%) contrast(96%); }
     .leaflet-control-attribution {
       background: rgba(6, 17, 14, 0.78) !important; color: rgba(167, 243, 208, 0.7) !important;
       font-size: 9px !important; padding: 1px 5px !important;
@@ -1278,7 +1278,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       if (!state.fogCanvas || !state.map) return;
       const ctx = state.fogCanvas.getContext("2d"), w = state.fogCanvas.width, h = state.fogCanvas.height;
       ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(4, 14, 11, 0.76)"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(4, 14, 11, 0.4)"; ctx.fillRect(0, 0, w, h);
       ctx.globalCompositeOperation = "destination-out";
       const mpp = 156543.03392 * Math.cos((state.map.getCenter().lat * Math.PI) / 180) / Math.pow(2, state.map.getZoom());
       const pxR = Math.max(20, getFogClearRadius() / mpp);
@@ -1765,6 +1765,44 @@ function bar(){const e=document.getElementById('vr-bar');if(!e)return;step();con
  const want=G.seek||(c===1?brew.find(i=>!has(i)):c>=2&&s);
  e.style.flexWrap='wrap';e.innerHTML=`<div class="vr-row" style="width:100%;margin:0;background:#0b1f1a"><span style="flex:1">\ud83d\udc49 ${T(...TASK[c])}${want?': '+loc(ITEMS[want].name):''}</span>${want?fb(want):c===1?`<button class="btn btn-xs btn-warning" onclick="switchView('alchemy')">${t('brew')}</button>`:''}${G.seek?`<button onclick="G.seek=null;put();renderNodeMarkers();bar()">\u2715</button>`:''}</div><button onclick="ladder()">\ud83c\udf33 ${T('Grove','Bosquet','Hain')}</button><button onclick="guide()">\ud83e\uddd9 Guide</button><button onclick="quests()">\ud83c\udfaf ${goals().filter(g=>g[1]>=g[2]).length}/3</button>${n?`<button id="vr-all" onclick="gatherAll()">${T('Gather','R\u00e9colter','Sammeln')} ${n}</button>`:''}`}
 window.addEventListener('DOMContentLoaded',()=>{for(const i of ['btn-reseed','cf-habitats'])document.getElementById(i).style.display='none';bar();renderNodeMarkers()});
+</script>
+<script>let Z=Object.assign({name:'Druide',av:'\ud83e\uddd9',plots:[],friends:[],cd:{}},JSON.parse(localStorage.getItem('vr_z')||'{}'));
+const zs=()=>localStorage.setItem('vr_z',JSON.stringify(Z)),zc=s=>String(s).replace(/[<>&"'`]/g,'').slice(0,20),zadd=h=>document.querySelector('#vr-sheet>div').insertAdjacentHTML('afterbegin',h);
+const zpos=(d)=>{const p=state.playerPos,a=Math.random()*6.28;return{lat:p.lat+Math.cos(a)*d/111320,lng:p.lng+Math.sin(a)*d/(111320*Math.cos(p.lat*Math.PI/180))}};
+function zput(id,d,pre){const p=state.playerPos,k=cellKeyFor(p.lat,p.lng);(state.worldCells[k]=state.worldCells[k]||[]).push({uid:pre+Date.now()+Math.random(),...zpos(d),itemId:id,purity:99})}
+
+/* 8 near + 4 rare far away */
+const zA=getActiveNodes;getActiveNodes=function(){const l=zA(),p=state.playerPos;if(G.seek||!p)return l;const far=A0().filter(n=>n.uid.startsWith('far_')&&haversineMeters(p,n)<900).slice(0,4);
+ const near=l.filter(n=>!n.uid.startsWith('far_')).slice(0,buff('sight')?30:state.restoredRelics.includes('crown')?14:8);return near.concat(far)};
+function zfar(){const p=state.playerPos;if(!p)return;const n=A0().filter(x=>x.uid.startsWith('far_')&&haversineMeters(p,x)<900).length;const rare=['ghost_truffle','frost_lichen','eclipse_spore'];
+ for(let i=n;i<4;i++){const s=need();zput(i===0&&s?s:rare[Math.random()*3|0],200+Math.random()*400,'far_')}if(n<4){saveState();renderNodeMarkers()}}
+
+/* incantations: repeat the words in order */
+const SPELLS=[{id:'see',rank:0,w:['Sil','Vana','Lume'],d:['Reveal 30 finds for 3 min','R\u00e9v\u00e8le 30 trouvailles 3 min','30 Funde f\u00fcr 3 Min.'],go(){state.activeBuff={name:'Sil Vana',type:'sight',expires:Date.now()+18e4}}},
+{id:'call',rank:2,w:['Tor','Elen','Quer','Nim'],d:['Call a missing shard to 40 m','Appelle un \u00e9clat \u00e0 40 m','Ruft einen Splitter auf 40 m'],go(){zput(need()||'eclipse_spore',40,'ping_')}},
+{id:'grow',rank:3,w:['Bru','Ama','Ilex','Oro','Fae'],d:['Your grove grows at once','Le bosquet pousse aussit\u00f4t','Dein Hain w\u00e4chst sofort'],go(){Z.plots.forEach(p=>p.t=0)}}];
+let zq=[],zi=null;
+function spells(){sheet(`<h2 class="text-lg font-black">\u2728 ${T('Incantations','Incantations','Zauberspr\u00fcche')}</h2>`+SPELLS.map((s,i)=>{const lock=G.ch<s.rank,wait=Math.ceil(((Z.cd[s.id]||0)-Date.now())/6e4);return `<div class="vr-row"><div style="flex:1"><b>${lock?'\ud83d\udd12 '+loc(RANKS[s.rank]):s.w.join(' ')}</b><br>${T(...s.d)}</div>${lock?'':wait>0?wait+' min':`<button class="btn btn-sm btn-warning" onclick="chant(${i})">${T('Chant','Chanter','Singen')}</button>`}</div>`}).join(''))}
+function chant(i){zi=SPELLS[i];zq=[];const w=[...zi.w].sort(()=>Math.random()-.5);sheet(`<p>${T('Memorise, then tap in order:','M\u00e9morisez, puis touchez dans l\u2019ordre :','Merken, dann der Reihe nach tippen:')}</p><h2 id="zw" class="text-2xl font-black text-center">${zi.w.join(' ')}</h2><div id="zb" style="display:none;gap:8px;flex-wrap:wrap;justify-content:center">${w.map(x=>`<button class="btn btn-success" onclick="word('${x}')">${x}</button>`).join('')}</div>`);
+ setTimeout(()=>{const a=document.getElementById('zw'),b=document.getElementById('zb');if(a&&b){a.textContent='\u2026';b.style.display='flex'}},1000+zi.w.length*600)}
+function word(x){if(x!==zi.w[zq.length]){chant(SPELLS.indexOf(zi));return}zq.push(x);document.getElementById('zw').textContent=zq.join(' ');if(zq.length===zi.w.length){zi.go();Z.cd[zi.id]=Date.now()+18e5;zs();saveState();document.getElementById('vr-sheet').style.display='none';burst();toast('\u2728 '+zi.w.join(' '));renderNodeMarkers();bar()}}
+
+/* grove garden */
+const zL=ladder;ladder=function(){zL();const spare=Object.keys(FLORA).filter(has);document.querySelector('#vr-sheet>div').lastElementChild.insertAdjacentHTML('beforebegin',`<h3 class="font-black mt-3">\ud83c\udf31 ${T('Garden: ripe after 1 day, gives 2 back','Jardin : m\u00fbr en 1 jour, rend 2','Garten: reif nach 1 Tag, gibt 2 zur\u00fcck')}</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${Z.plots.map((p,i)=>{const g=Math.min(1,(Date.now()-p.t)/864e5);return `<button onclick="reap(${i})" style="background:#052e1c;border-radius:10px;width:64px;height:64px"><img src="${ART_SRC[p.id]}" alt="" style="width:${24+g*36}px;margin:auto">${g>=1?'\u2705':''}</button>`}).join('')}</div>${Z.plots.length<8?spare.map(id=>`<button class="btn btn-xs mt-1 mr-1" onclick="plant('${id}')">+ ${loc(ITEMS[id].name)}</button>`).join(''):''}`)};
+function plant(id){if(!has(id)||Z.plots.length>=8)return;state.inventory[id]--;Z.plots.push({id,t:Date.now()});zs();saveState();updateHud();ladder()}
+function reap(i){const p=Z.plots[i];if(Date.now()-p.t<864e5)return;state.inventory[p.id]=has(p.id)+2;state.dewdrops+=5;Z.plots.splice(i,1);zs();saveState();updateHud();ladder()}
+
+/* profile, companion, friend cards */
+const pet=()=>G.ch>=5?'\ud83e\udd89':G.ch>=3?'\ud83e\udd8a':G.ch>=1?'\ud83d\udc3f\ufe0f':'\ud83e\udd5a';
+const card=()=>({n:Z.name,a:Z.av,r:G.ch,k:+(state.totalMeters/1000).toFixed(1),c:state.restoredRelics.length});
+const row=c=>`<div class="vr-row"><span style="font-size:30px">${zc(c.a)}</span><span><b>${zc(c.n)}</b><br>${loc(RANKS[c.r]||RANKS[0])} \u00b7 ${+c.k} km \u00b7 ${+c.c}/8</span></div>`;
+function profile(){const rare=Object.values(ITEMS).filter(i=>has(i.id)).sort((a,b)=>RARITY[a.rarity].weight-RARITY[b.rarity].weight)[0],s=need();
+ sheet(row(card())+`<input class="input input-sm w-full mt-2 bg-black/40" maxlength="20" value="${zc(Z.name)}" onchange="Z.name=zc(this.value);zs();profile()"><div class="mt-2">${['\ud83e\uddd9','\ud83e\udddd','\ud83e\uddda','\ud83c\udf3f','\ud83d\udc3a','\ud83e\udd8c'].map(a=>`<button style="font-size:24px;padding:4px" onclick="Z.av='${a}';zs();profile()">${a}</button>`).join('')}</div>${rare?`<div class="vr-row"><img src="${ART_SRC[rare.id]}" alt="">${T('Rarest','Le plus rare','Seltenstes')}: ${loc(rare.name)}</div>`:''}<div class="vr-row"><span style="font-size:30px">${pet()}</span><span>${G.ch<1?T('Brew a potion to hatch your companion.','Brassez une potion pour faire \u00e9clore votre compagnon.','Braue einen Trank, dann schl\u00fcpft dein Begleiter.'):s?T('I smell ','Je flaire : ','Ich wittere: ')+loc(ITEMS[s].name)+' '+fb(s):'\ud83d\udc9a'}</span></div><button class="btn btn-sm btn-info w-full mt-2" onclick="shareCard()">${T('Share my card','Partager ma carte','Karte teilen')}</button><div class="flex gap-2 mt-2"><input id="zf" class="input input-sm w-full bg-black/40" placeholder="VRP..."><button class="btn btn-sm btn-success" onclick="addFriend()">+</button></div>`+Z.friends.map(row).join(''))}
+function shareCard(){const c='VRP.'+btoa(unescape(encodeURIComponent(JSON.stringify(card()))));if(navigator.share)navigator.share({text:c}).catch(()=>{});else{navigator.clipboard?.writeText(c);prompt('',c)}}
+function addFriend(){try{const c=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('zf').value.trim().slice(4)))));c.n=zc(c.n);c.a=zc(c.a);Z.friends=[c,...Z.friends.filter(f=>f.n!==c.n)].slice(0,12);zs();profile()}catch(e){document.getElementById('zf').value='?'}}
+
+const zb0=bar;bar=function(){zb0();document.getElementById('vr-bar')?.insertAdjacentHTML('beforeend',`<button onclick="profile()">${Z.av} ${pet()}</button><button onclick="spells()">\u2728</button>`)};
+window.addEventListener('DOMContentLoaded',()=>{zfar();bar();setInterval(zfar,8000)});
 </script>
 </body>
 </html>

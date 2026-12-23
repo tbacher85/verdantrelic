@@ -78,22 +78,22 @@
         </div>
 
         <label class="flex items-center gap-1.5 cursor-pointer bg-black/45 px-2 py-1 rounded-xl border border-amber-400/35 shrink-0">
-          <span id="lbl-sim" class="text-[11px] font-bold text-amber-300">Sim Walk</span>
+          <span id="lbl-sim" class="text-[11px] font-bold text-amber-300"></span>
           <input id="toggle-sim-walk" type="checkbox" class="toggle toggle-warning toggle-xs" />
         </label>
       </div>
 
       <div class="flex items-center justify-between gap-1.5 text-[11px] font-mono">
         <div class="flex items-center gap-1 bg-black/35 px-2 py-0.5 rounded-lg border border-emerald-500/20">
-          <span class="text-amber-400" id="lbl-walked">Walked</span>
+          <span class="text-amber-400" id="lbl-walked"></span>
           <span id="hud-dist" class="font-bold text-white">0.00 km</span>
         </div>
         <div class="flex items-center gap-1 bg-black/35 px-2 py-0.5 rounded-lg border border-emerald-500/20">
-          <span class="text-emerald-400" id="lbl-relics">Relics</span>
+          <span class="text-emerald-400" id="lbl-relics"></span>
           <span id="hud-relics" class="font-bold text-white">0/8</span>
         </div>
         <div class="flex items-center gap-1 bg-black/35 px-2 py-0.5 rounded-lg border border-emerald-500/20">
-          <span class="text-sky-300" id="lbl-nodes">Spots</span>
+          <span class="text-sky-300" id="lbl-nodes"></span>
           <span id="hud-nodes" class="font-bold text-white">0</span>
         </div>
       </div>
@@ -109,8 +109,8 @@
         </div>
       </div>
       <div class="ml-auto flex items-center gap-1.5 pointer-events-auto shrink-0">
-        <button onclick="scanAdditionalCells()" id="btn-reseed" class="btn btn-xs glass-botanical text-emerald-200 min-h-8">Expand</button>
-        <button onclick="centerOnPlayer()" id="btn-center" class="btn btn-xs glass-botanical text-amber-300 min-h-8">Center</button>
+        <button onclick="scanAdditionalCells()" id="btn-reseed" class="btn btn-xs glass-botanical text-emerald-200 min-h-8"></button>
+        <button onclick="centerOnPlayer()" id="btn-center" class="btn btn-xs glass-botanical text-amber-300 min-h-8"></button>
       </div>
     </div>
   </header>
@@ -118,14 +118,14 @@
   <!-- FLOATING NODE CARD -->
   <div id="harvest-card" class="fixed left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-20 hidden glass-botanical rounded-2xl p-3.5 shadow-2xl" style="bottom: calc(4.8rem + env(safe-area-inset-bottom));">
     <div class="flex items-start gap-3">
-      <div id="hc-icon" class="w-14 h-14 rounded-xl bg-black/45 border border-emerald-500/30 flex items-center justify-center shrink-0"></div>
+      <button onclick="openEntryModal(state.selectedNodeItemId)" id="hc-icon" class="w-14 h-14 rounded-xl bg-black/45 border border-emerald-500/30 flex items-center justify-center shrink-0 hover:border-amber-300" title="Grimoire"></button>
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between gap-1">
           <div class="flex items-center gap-1.5">
             <span id="hc-rarity" class="badge badge-xs font-bold uppercase"></span>
             <span id="hc-kind" class="text-[10px] font-bold uppercase text-emerald-300/80"></span>
           </div>
-          <button onclick="closeHarvestCard()" class="btn btn-ghost btn-xs h-6 min-h-0 px-1.5 text-emerald-300">✕</button>
+          <button onclick="closeHarvestCard()" class="btn btn-ghost btn-xs h-6 min-h-0 px-1.5 text-emerald-300">?</button>
         </div>
         <h3 id="hc-name" class="font-black text-base text-white truncate mt-0.5"></h3>
         <p id="hc-role" class="text-[11px] text-emerald-100/80 mt-0.5"></p>
@@ -146,10 +146,10 @@
 
   <!-- 4-TAB BOTTOM DOCK -->
   <nav class="fixed safe-bottom left-2.5 right-2.5 z-20 glass-botanical rounded-2xl p-1 grid grid-cols-4 gap-1 shadow-2xl">
-    <button onclick="switchView('radar')" class="btn btn-sm min-h-11 bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-bold text-xs" id="tab-radar">Radar</button>
-    <button onclick="switchView('satchel')" class="btn btn-sm min-h-11 btn-ghost text-emerald-100/80 font-bold text-xs" id="tab-satchel">Bag (<span id="nav-satchel-count">0</span>)</button>
-    <button onclick="switchView('alchemy')" class="btn btn-sm min-h-11 btn-ghost text-emerald-100/80 font-bold text-xs" id="tab-alchemy">Brew</button>
-    <button onclick="switchView('codex')" class="btn btn-sm min-h-11 btn-ghost text-emerald-100/80 font-bold text-xs" id="tab-codex">Codex</button>
+    <button onclick="switchView('radar')" class="btn btn-sm min-h-11 bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-bold text-xs" id="tab-radar"></button>
+    <button onclick="switchView('satchel')" class="btn btn-sm min-h-11 btn-ghost text-emerald-100/80 font-bold text-xs" id="tab-satchel"></button>
+    <button onclick="switchView('alchemy')" class="btn btn-sm min-h-11 btn-ghost text-emerald-100/80 font-bold text-xs" id="tab-alchemy"></button>
+    <button onclick="switchView('codex')" class="btn btn-sm min-h-11 btn-ghost text-emerald-100/80 font-bold text-xs" id="tab-codex"></button>
   </nav>
 
   <!-- SATCHEL & GIFT MODAL -->
@@ -157,44 +157,44 @@
     <div class="modal-box max-w-lg w-[95vw] max-h-[86dvh] glass-botanical text-emerald-50 p-4 sm:p-5 overflow-y-auto">
       <div class="flex items-center justify-between pb-2.5 border-b border-emerald-500/25">
         <div>
-          <h2 id="satchel-title" class="text-lg font-black text-emerald-300">Satchel &amp; Gifts</h2>
-          <p id="satchel-sub" class="text-xs text-emerald-100/70">Gift removes 1 copy from your bag and creates a trade code.</p>
+          <h2 id="satchel-title" class="text-lg font-black text-emerald-300"></h2>
+          <p id="satchel-sub" class="text-xs text-emerald-100/70"></p>
         </div>
-        <button onclick="switchView('radar')" class="btn btn-sm btn-ghost text-emerald-300">✕</button>
+        <button onclick="switchView('radar')" class="btn btn-sm btn-ghost text-emerald-300">?</button>
       </div>
 
       <div id="satchel-grid" class="grid grid-cols-2 gap-2 mt-3 max-h-[42dvh] overflow-y-auto pr-1"></div>
 
       <div id="pending-gifts-box" class="mt-3 hidden">
-        <div class="text-[11px] font-bold uppercase text-amber-300 mb-1" id="pending-gifts-label">Sent Codes (Refundable)</div>
+        <div class="text-[11px] font-bold uppercase text-amber-300 mb-1" id="pending-gifts-label"></div>
         <div id="pending-gifts-list" class="space-y-1.5"></div>
       </div>
 
       <div class="mt-4 pt-3 border-t border-emerald-500/25">
-        <div class="text-xs font-bold uppercase text-amber-300 mb-1.5" id="redeem-label">Redeem Trade Code</div>
+        <div class="text-xs font-bold uppercase text-amber-300 mb-1.5" id="redeem-label"></div>
         <div class="flex gap-2">
           <input id="input-trade-code" type="text" placeholder="VR-DEW_CAP-..." class="input input-bordered input-sm min-h-10 w-full bg-black/40 border-emerald-500/30 font-mono text-xs" />
-          <button onclick="redeemTradeCode()" class="btn btn-sm btn-success min-h-10" id="btn-claim">Claim</button>
+          <button onclick="redeemTradeCode()" class="btn btn-sm btn-success min-h-10" id="btn-claim"></button>
         </div>
         <div id="trade-feedback" class="text-xs mt-1.5 text-emerald-300 hidden"></div>
       </div>
     </div>
   </dialog>
 
-  <!-- ALCHEMY & RELICS MODAL (Visual First) -->
+  <!-- ALCHEMY & RELICS MODAL -->
   <dialog id="modal-alchemy" class="modal bg-black/75 backdrop-blur-sm">
     <div class="modal-box max-w-lg w-[95vw] max-h-[86dvh] glass-botanical text-emerald-50 p-4 sm:p-5 overflow-y-auto">
       <div class="flex items-center justify-between pb-2.5 border-b border-emerald-500/25">
         <div>
-          <h2 id="alchemy-title" class="text-lg font-black text-amber-300">Mortar &amp; Relics</h2>
-          <p id="alchemy-sub" class="text-xs text-emerald-100/70">1. Pick 2 flora → 2. Brew buff → 3. Restore 3-shard totems.</p>
+          <h2 id="alchemy-title" class="text-lg font-black text-amber-300"></h2>
+          <p id="alchemy-sub" class="text-xs text-emerald-100/70"></p>
         </div>
-        <button onclick="switchView('radar')" class="btn btn-sm btn-ghost text-emerald-300">✕</button>
+        <button onclick="switchView('radar')" class="btn btn-sm btn-ghost text-emerald-300">?</button>
       </div>
 
       <div role="tablist" class="tabs tabs-boxed bg-black/40 mt-3">
-        <button id="subtab-potions" onclick="switchAlchemyTab('potions')" class="tab tab-active text-xs font-bold">Mortar</button>
-        <button id="subtab-relics" onclick="switchAlchemyTab('relics')" class="tab text-xs font-bold">Relics (<span id="relic-tab-count">0/8</span>)</button>
+        <button id="subtab-potions" onclick="switchAlchemyTab('potions')" class="tab tab-active text-xs font-bold"></button>
+        <button id="subtab-relics" onclick="switchAlchemyTab('relics')" class="tab text-xs font-bold"></button>
       </div>
 
       <div id="panel-potions" class="mt-3 space-y-3">
@@ -204,7 +204,7 @@
             <span class="font-black text-amber-400">+</span>
             <select id="mortar-slot-2" class="select select-bordered select-sm min-h-10 bg-emerald-950/90 border-emerald-500/30 w-full text-xs"></select>
           </div>
-          <button onclick="brewFromMortar()" id="btn-brew" class="btn btn-sm w-full mt-2.5 min-h-10 bg-purple-600 hover:bg-purple-500 text-white border-none font-black">Brew</button>
+          <button onclick="brewFromMortar()" id="btn-brew" class="btn btn-sm w-full mt-2.5 min-h-10 bg-purple-600 hover:bg-purple-500 text-white border-none font-black"></button>
           <div id="mortar-msg" class="text-xs mt-1.5 text-amber-300 hidden"></div>
         </div>
         <div id="grimoire-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
@@ -216,22 +216,40 @@
     </div>
   </dialog>
 
-  <!-- CODEX / CATALOG MODAL -->
+  <!-- GRIMOIRE / CODEX MODAL -->
   <dialog id="modal-codex" class="modal bg-black/75 backdrop-blur-sm">
     <div class="modal-box max-w-lg w-[95vw] max-h-[86dvh] glass-botanical text-emerald-50 p-4 sm:p-5 overflow-y-auto">
       <div class="flex items-center justify-between pb-2.5 border-b border-emerald-500/25">
         <div>
-          <h2 id="codex-title" class="text-lg font-black text-emerald-300">Field Codex</h2>
-          <p id="codex-sub" class="text-xs text-emerald-100/70">Every findable herb, fungus, and relic shard + what it does.</p>
+          <h2 id="codex-title" class="text-lg font-black text-emerald-300"></h2>
+          <p id="codex-sub" class="text-xs text-emerald-100/70"></p>
         </div>
-        <button onclick="switchView('radar')" class="btn btn-sm btn-ghost text-emerald-300">✕</button>
+        <button onclick="switchView('radar')" class="btn btn-sm btn-ghost text-emerald-300">?</button>
       </div>
-      <div class="flex gap-1.5 mt-3">
-        <button onclick="filterCodex('all')" id="cf-all" class="btn btn-xs btn-success">All (32)</button>
-        <button onclick="filterCodex('flora')" id="cf-flora" class="btn btn-xs btn-ghost border-emerald-500/30">Flora (8)</button>
-        <button onclick="filterCodex('shard')" id="cf-shard" class="btn btn-xs btn-ghost border-emerald-500/30">Shards (24)</button>
+      <div class="flex flex-wrap gap-1.5 mt-3">
+        <button onclick="filterCodex('all')" id="cf-all" class="btn btn-xs btn-success"></button>
+        <button onclick="filterCodex('flora')" id="cf-flora" class="btn btn-xs btn-ghost border-emerald-500/30"></button>
+        <button onclick="filterCodex('shard')" id="cf-shard" class="btn btn-xs btn-ghost border-emerald-500/30"></button>
+        <button onclick="filterCodex('potions')" id="cf-potions" class="btn btn-xs btn-ghost border-emerald-500/30"></button>
       </div>
       <div id="codex-list" class="mt-3 space-y-2"></div>
+    </div>
+  </dialog>
+
+  <!-- ENTRY DETAIL SHEET (Opens when tapping any Codex item) -->
+  <dialog id="modal-entry" class="modal bg-black/80 backdrop-blur-sm">
+    <div class="modal-box max-w-md w-[92vw] glass-botanical text-emerald-50 p-4 sm:p-5">
+      <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-emerald-500/25">
+        <div class="flex items-center gap-3">
+          <div id="entry-icon" class="w-14 h-14 rounded-xl bg-black/50 flex items-center justify-center shrink-0"></div>
+          <div>
+            <span id="entry-rarity" class="badge badge-xs font-bold uppercase"></span>
+            <h3 id="entry-title" class="font-black text-base text-white mt-0.5"></h3>
+          </div>
+        </div>
+        <button onclick="document.getElementById('modal-entry').classList.remove('modal-open')" class="btn btn-sm btn-ghost text-emerald-300">?</button>
+      </div>
+      <div id="entry-body" class="mt-3 space-y-2.5 text-xs text-emerald-100/85"></div>
     </div>
   </dialog>
 
@@ -239,74 +257,118 @@
     const I18N = {
       en: {
         sim: "Sim Walk", walked: "Walked", relics: "Relics", nodes: "Spots",
-        radar: "Radar", bag: "Bag", brew: "Brew", codex: "Codex",
+        expand: "Expand", center: "Center",
+        radar: "Radar", bag: "Bag", brew: "Brew", codex: "Grimoire",
         navStart: "Navigate", navStop: "Stop Route", stepSim: "Step +",
         harvest: "Harvest", tooFar: "m away",
-        roleHerb: "Potion ingredient", roleFungi: "Potion & loom fungi", roleShard: "3-piece relic shard",
-        giftConfirm: "Gift removes 1 from bag & copies code. Continue?"
+        satchelTitle: "Satchel & Gifts", satchelSub: "Gift removes 1 copy from your bag and creates a trade code.",
+        pendingGifts: "Sent Codes (Refundable)", undo: "Undo", redeemLabel: "Redeem Trade Code", claim: "Claim",
+        emptyBag: "Empty", giftConfirm: "Gift removes 1 from bag & copies code. Continue?",
+        alchemyTitle: "Mortar & Relics", alchemySub: "1. Pick 2 flora ? 2. Brew buff ? 3. Restore 3-shard totems.",
+        tabMortar: "Mortar", tabRelics: "Relics", restore: "Restore", needTwo: "Need x2", noMatch: "No match",
+        codexTitle: "Druid Grimoire", codexSub: "Tap any specimen for appearance, uses, potions & relics.",
+        cfAll: "All (32)", cfFlora: "Flora (8)", cfShard: "Shards (24)", cfPotions: "Potions (4)",
+        kindHerb: "Herb", kindFungi: "Fungi", kindShard: "Relic Shard",
+        lblLooks: "Appearance", lblUse: "Role", lblPotions: "Potions", lblRelic: "Relic Set", lblStatus: "Status",
+        none: "None", restored: "Restored", owned: "Owned",
+        rarity: { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", mythic: "Mythic" }
       },
       fr: {
         sim: "Sim Marche", walked: "Marché", relics: "Reliques", nodes: "Spots",
-        radar: "Radar", bag: "Sac", brew: "Potion", codex: "Codex",
+        expand: "Étendre", center: "Centrer",
+        radar: "Radar", bag: "Sac", brew: "Potion", codex: "Grimoire",
         navStart: "Naviguer", navStop: "Arrêter", stepSim: "Avancer",
         harvest: "Récolter", tooFar: "m restants",
-        roleHerb: "Ingrédient potion", roleFungi: "Champignon potion", roleShard: "Éclat relique (x3)",
-        giftConfirm: "Le don retire 1 objet du sac et copie un code. Continuer ?"
+        satchelTitle: "Sac & Dons", satchelSub: "Un don retire 1 exemplaire du sac et copie un code d'échange.",
+        pendingGifts: "Codes envoyés (Remboursables)", undo: "Annuler", redeemLabel: "Utiliser un code", claim: "Valider",
+        emptyBag: "Vide", giftConfirm: "Le don retire 1 objet du sac et copie un code. Continuer ?",
+        alchemyTitle: "Mortier & Reliques", alchemySub: "1. Choisir 2 plantes ? 2. Brauer ? 3. Assembler 3 éclats.",
+        tabMortar: "Mortier", tabRelics: "Reliques", restore: "Restaurer", needTwo: "Il faut x2", noMatch: "Aucune réaction",
+        codexTitle: "Grimoire Druidique", codexSub: "Touchez un spécimen : aspect, usage, potions et reliques.",
+        cfAll: "Tout (32)", cfFlora: "Flore (8)", cfShard: "Éclats (24)", cfPotions: "Potions (4)",
+        kindHerb: "Herbe", kindFungi: "Champignon", kindShard: "Éclat relique",
+        lblLooks: "Apparence", lblUse: "Rôle", lblPotions: "Potions", lblRelic: "Relique", lblStatus: "État",
+        none: "Aucune", restored: "Restaurée", owned: "En sac",
+        rarity: { common: "Commun", uncommon: "Peu commun", rare: "Rare", epic: "Épique", mythic: "Mythique" }
       },
       de: {
         sim: "Sim Lauf", walked: "Distanz", relics: "Relikte", nodes: "Spots",
+        expand: "Mehr", center: "Zentrum",
         radar: "Radar", bag: "Tasche", brew: "Brauen", codex: "Kodex",
         navStart: "Route", navStop: "Stopp", stepSim: "Schritt",
         harvest: "Sammeln", tooFar: "m entfernt",
-        roleHerb: "Trankzutat", roleFungi: "Pilz für Tränke", roleShard: "Reliktsplitter (3er)",
-        giftConfirm: "Geschenk entfernt 1 Stück aus der Tasche & kopiert Code. Weiter?"
+        satchelTitle: "Tasche & Geschenke", satchelSub: "Schenken entfernt 1 Stück und kopiert einen Tauschcode.",
+        pendingGifts: "Gesendete Codes (Erstattbar)", undo: "Zurück", redeemLabel: "Code einlösen", claim: "Einlösen",
+        emptyBag: "Leer", giftConfirm: "Geschenk entfernt 1 Stück aus der Tasche & kopiert Code. Weiter?",
+        alchemyTitle: "Mörser & Relikte", alchemySub: "1. 2 Pflanzen wählen ? 2. Brauen ? 3. 3 Splitter fügen.",
+        tabMortar: "Mörser", tabRelics: "Relikte", restore: "Wiederherstellen", needTwo: "Braucht x2", noMatch: "Kein Treffer",
+        codexTitle: "Druiden-Kodex", codexSub: "Eintrag antippen für Aussehen, Nutzen, Tränke & Relikte.",
+        cfAll: "Alle (32)", cfFlora: "Flora (8)", cfShard: "Splitter (24)", cfPotions: "Tränke (4)",
+        kindHerb: "Kraut", kindFungi: "Pilz", kindShard: "Splitter",
+        lblLooks: "Aussehen", lblUse: "Nutzen", lblPotions: "Tränke", lblRelic: "Reliktset", lblStatus: "Status",
+        none: "Keine", restored: "Wiederhergestellt", owned: "Im Besitz",
+        rarity: { common: "Gewöhnlich", uncommon: "Ungewöhnlich", rare: "Selten", epic: "Episch", mythic: "Mythisch" }
       }
     };
 
     const RARITY = {
-      common:   { label: "Common",   color: "#34d399", badge: "bg-emerald-900/90 text-emerald-200 border-emerald-400/40", weight: 42 },
-      uncommon: { label: "Uncommon", color: "#fbbf24", badge: "bg-amber-900/90 text-amber-200 border-amber-400/40",     weight: 28 },
-      rare:     { label: "Rare",     color: "#c084fc", badge: "bg-purple-900/90 text-purple-200 border-purple-400/40",  weight: 18 },
-      epic:     { label: "Epic",     color: "#38bdf8", badge: "bg-sky-900/90 text-sky-200 border-sky-400/40",           weight: 8  },
-      mythic:   { label: "Mythic",   color: "#fb7185", badge: "bg-rose-900/90 text-rose-200 border-rose-400/40",        weight: 4  }
+      common:   { color: "#34d399", badge: "bg-emerald-900/90 text-emerald-200 border-emerald-400/40", weight: 42 },
+      uncommon: { color: "#fbbf24", badge: "bg-amber-900/90 text-amber-200 border-amber-400/40",     weight: 28 },
+      rare:     { color: "#c084fc", badge: "bg-purple-900/90 text-purple-200 border-purple-400/40",  weight: 18 },
+      epic:     { color: "#38bdf8", badge: "bg-sky-900/90 text-sky-200 border-sky-400/40",           weight: 8  },
+      mythic:   { color: "#fb7185", badge: "bg-rose-900/90 text-rose-200 border-rose-400/40",        weight: 4  }
     };
 
     const ITEMS = {
-      dew_cap:          { id: "dew_cap",          name: { en: "Dew Cap", fr: "Chapeau de Rosée", de: "Taukappe" }, kind: "herb", rarity: "common", relic: null },
-      wild_sage:        { id: "wild_sage",        name: { en: "Wild Sage", fr: "Sauge Sauvage", de: "Wilder Salbei" }, kind: "herb", rarity: "common", relic: null },
-      copper_moss:      { id: "copper_moss",      name: { en: "Copper Moss", fr: "Mousse Cuivrée", de: "Kupfermoos" }, kind: "herb", rarity: "common", relic: null },
-      amber_chanterelle:{ id: "amber_chanterelle",name: { en: "Amber Chanterelle", fr: "Girolle Ambrée", de: "Bernstein-Pfifferling" }, kind: "fungi", rarity: "uncommon", relic: null },
-      silver_fern:      { id: "silver_fern",      name: { en: "Silver Fern", fr: "Fougère Argentée", de: "Silberfarn" }, kind: "herb", rarity: "uncommon", relic: null },
-      ghost_truffle:    { id: "ghost_truffle",    name: { en: "Ghost Truffle", fr: "Truffe Fantôme", de: "Geistertrüffel" }, kind: "fungi", rarity: "rare", relic: null },
-      frost_lichen:     { id: "frost_lichen",     name: { en: "Frost Lichen", fr: "Lichen de Givre", de: "Frostflechte" }, kind: "herb", rarity: "rare", relic: null },
-      eclipse_spore:    { id: "eclipse_spore",    name: { en: "Eclipse Spore", fr: "Spore d'Éclipse", de: "Finsternisspore" }, kind: "fungi", rarity: "epic", relic: null },
-      shard_astrolabe_1:{ id: "shard_astrolabe_1",name: { en: "Astrolabe Rim", fr: "Anneau Astrolabe", de: "Astrolab-Rand" }, kind: "shard", rarity: "uncommon", relic: "astrolabe" },
-      shard_astrolabe_2:{ id: "shard_astrolabe_2",name: { en: "Star Lens", fr: "Lentille Stellaire", de: "Sternlinse" }, kind: "shard", rarity: "rare", relic: "astrolabe" },
-      shard_astrolabe_3:{ id: "shard_astrolabe_3",name: { en: "Brass Meridian", fr: "Méridien Laiton", de: "Messingmeridian" }, kind: "shard", rarity: "epic", relic: "astrolabe" },
-      shard_moondial_1: { id: "shard_moondial_1", name: { en: "Basalt Crescent", fr: "Croissant Basalte", de: "Basaltmond" }, kind: "shard", rarity: "uncommon", relic: "moondial" },
-      shard_moondial_2: { id: "shard_moondial_2", name: { en: "Silver Gnomon", fr: "Style Argenté", de: "Silberzeiger" }, kind: "shard", rarity: "rare", relic: "moondial" },
-      shard_moondial_3: { id: "shard_moondial_3", name: { en: "Lunar Core", fr: "Cœur Lunaire", de: "Mondkern" }, kind: "shard", rarity: "epic", relic: "moondial" },
-      shard_sickle_1:   { id: "shard_sickle_1",   name: { en: "Obsidian Blade", fr: "Lame Obsidienne", de: "Obsidianklinge" }, kind: "shard", rarity: "uncommon", relic: "sickle" },
-      shard_sickle_2:   { id: "shard_sickle_2",   name: { en: "Rowan Grip", fr: "Manche Sorbier", de: "Ebereschengriff" }, kind: "shard", rarity: "uncommon", relic: "sickle" },
-      shard_sickle_3:   { id: "shard_sickle_3",   name: { en: "Verdant Binding", fr: "Lien Verdoyant", de: "Rankenbindung" }, kind: "shard", rarity: "rare", relic: "sickle" },
-      shard_crown_1:    { id: "shard_crown_1",    name: { en: "Root Band", fr: "Anneau Racine", de: "Wurzelreif" }, kind: "shard", rarity: "rare", relic: "crown" },
-      shard_crown_2:    { id: "shard_crown_2",    name: { en: "Amber Stone", fr: "Pierre Ambre", de: "Bernsteinkern" }, kind: "shard", rarity: "epic", relic: "crown" },
-      shard_crown_3:    { id: "shard_crown_3",    name: { en: "First Seed", fr: "Première Graine", de: "Ursamen" }, kind: "shard", rarity: "mythic", relic: "crown" },
-      shard_compass_1:  { id: "shard_compass_1",  name: { en: "Lodestone Tip", fr: "Aiguille Magnétique", de: "Magnetnadel" }, kind: "shard", rarity: "uncommon", relic: "compass" },
-      shard_compass_2:  { id: "shard_compass_2",  name: { en: "Runed Bezel", fr: "Cadran Runique", de: "Runenring" }, kind: "shard", rarity: "rare", relic: "compass" },
-      shard_compass_3:  { id: "shard_compass_3",  name: { en: "Emerald Pivot", fr: "Pivot Émeraude", de: "Smaragdachse" }, kind: "shard", rarity: "rare", relic: "compass" },
-      shard_vial_1:     { id: "shard_vial_1",     name: { en: "Quartz Flask", fr: "Fiole Quartz", de: "Quarzflasche" }, kind: "shard", rarity: "uncommon", relic: "vial" },
-      shard_vial_2:     { id: "shard_vial_2",     name: { en: "Copper Cap", fr: "Bouchon Cuivre", de: "Kupferkappe" }, kind: "shard", rarity: "rare", relic: "vial" },
-      shard_vial_3:     { id: "shard_vial_3",     name: { en: "Spore Filigree", fr: "Filigrane Spores", de: "Sporenfiligran" }, kind: "shard", rarity: "epic", relic: "vial" },
-      shard_loom_1:     { id: "shard_loom_1",     name: { en: "Stone Shuttle", fr: "Navette Pierre", de: "Steinschiffchen" }, kind: "shard", rarity: "rare", relic: "loom" },
-      shard_loom_2:     { id: "shard_loom_2",     name: { en: "Spore Thread", fr: "Fil de Spore", de: "Sporenfaden" }, kind: "shard", rarity: "rare", relic: "loom" },
-      shard_loom_3:     { id: "shard_loom_3",     name: { en: "Grove Spindle", fr: "Fuseau Bosquet", de: "Hainspindel" }, kind: "shard", rarity: "epic", relic: "loom" },
-      shard_lantern_1:  { id: "shard_lantern_1",  name: { en: "Iron Cage", fr: "Cage Fer", de: "Eisenkäfig" }, kind: "shard", rarity: "uncommon", relic: "lantern" },
-      shard_lantern_2:  { id: "shard_lantern_2",  name: "Mica Pane",        name_fr: "Vitre Mica", name_de: "Glimmerscheibe", kind: "shard", rarity: "rare", relic: "lantern" },
-      shard_lantern_3:  { id: "shard_lantern_3",  name: { en: "Foxfire Wick", fr: "Mèche Feux-Follets", de: "Irrlichtdocht" }, kind: "shard", rarity: "mythic", relic: "lantern" }
+      dew_cap: {
+        id: "dew_cap", kind: "herb", rarity: "common", relic: null,
+        name: { en: "Dew Cap", fr: "Chapeau de Rosée", de: "Taukappe" },
+        looks: { en: "Translucent jade dome beaded with morning moisture.", fr: "Dôme de jade translucide perlé de rosée.", de: "Durchscheinende Jadekappe mit Morgentau." },
+        use: { en: "Base mortar reagent for reach and mist elixirs.", fr: "Base de mortier pour allonge et brume.", de: "Mörserbasis für Reichweite und Nebel." }
+      },
+      wild_sage: {
+        id: "wild_sage", kind: "herb", rarity: "common", relic: null,
+        name: { en: "Wild Sage", fr: "Sauge Sauvage", de: "Wilder Salbei" },
+        looks: { en: "Velvety silver-green leaves along dry stone edges.", fr: "Feuilles gris-argent veloutées près des pierres.", de: "Samtige silbergrüne Blätter an Mauern." },
+        use: { en: "Sharpens radar perception in Sight potions.", fr: "Affûte la détection dans les potions de vue.", de: "Schärft die Sicht in Wahrnehmungstränken." }
+      },
+      copper_moss: {
+        id: "copper_moss", kind: "herb", rarity: "common", relic: null,
+        name: { en: "Copper Moss", fr: "Mousse Cuivrée", de: "Kupfermoos" },
+        looks: { en: "Dense bronze-tinted mat clinging to steps and curbs.", fr: "Tapis bronze accroché aux marches et bordures.", de: "Bronzener Teppich an Stufen und Steinen." },
+        use: { en: "Pairs with Dew Cap to double harvest reach.", fr: "S'allie à la Rosée pour doubler la portée.", de: "Verdoppelt mit Taukappe die Sammelweite." }
+      },
+      amber_chanterelle: {
+        id: "amber_chanterelle", kind: "fungi", rarity: "uncommon", relic: null,
+        name: { en: "Amber Chanterelle", fr: "Girolle Ambrée", de: "Bernstein-Pfifferling" },
+        looks: { en: "Fluted golden-orange cup with wavy margins.", fr: "Coupe dorée ondulée aux bords festonnés.", de: "Gewellter goldener Becherpilz." },
+        use: { en: "Catalyst for Owl Sight; triggers Loom shard procs.", fr: "Catalyseur de Vue ; active le Métier.", de: "Katalysator für Eulenblick & Webstuhl." }
+      },
+      silver_fern: {
+        id: "silver_fern", kind: "herb", rarity: "uncommon", relic: null,
+        name: { en: "Silver Fern", fr: "Fougère Argentée", de: "Silberfarn" },
+        looks: { en: "Arched fronds tipped with pale metallic sheen.", fr: "Frondes arquées à reflets argentés.", de: "Gebogene Wedel mit Silberglanz." },
+        use: { en: "Distills into Mist Oil for wider fog clearing.", fr: "Distille l'Huile Brume pour dissiper le brouillard.", de: "Ergibt Nebelöl für breitere Sicht." }
+      },
+      ghost_truffle: {
+        id: "ghost_truffle", kind: "fungi", rarity: "rare", relic: null,
+        name: { en: "Ghost Truffle", fr: "Truffe Fantôme", de: "Geistertrüffel" },
+        looks: { en: "Knobby violet-white tuber with faint aura.", fr: "Tubercule violet pâle à lueur diffuse.", de: "Knotige violett-weiße Knolle mit Schimmer." },
+        use: { en: "High-tier reagent for Relic Nectar shard bursts.", fr: "Réactif rare pour le Nectar Relique.", de: "Seltene Zutat für Reliktnektar." }
+      },
+      frost_lichen: {
+        id: "frost_lichen", kind: "herb", rarity: "rare", relic: null,
+        name: { en: "Frost Lichen", fr: "Lichen de Givre", de: "Frostflechte" },
+        looks: { en: "Brittle rime-coated crust on shaded masonry.", fr: "Croûte givrée fragile sur pierre ombragée.", de: "Raureifkruste auf schattigem Stein." },
+        use: { en: "Balances Ghost Truffle to manifest 4 shards.", fr: "Complète la Truffe pour faire surgir 4 éclats.", de: "Ergänzt Trüffel für 4 neue Splitter." }
+      },
+      eclipse_spore: {
+        id: "eclipse_spore", kind: "fungi", rarity: "epic", relic: null,
+        name: { en: "Eclipse Spore", fr: "Spore d'Éclipse", de: "Finsternisspore" },
+        looks: { en: "Obsidian cap rimmed with electric cyan dust.", fr: "Chapeau obsidienne cerclé de cyan.", de: "Obsidiankappe mit cyanfarbenem Rand." },
+        use: { en: "Rare trophy specimen; prime trade/gift piece.", fr: "Spécimen rare ; idéal pour l'échange.", de: "Seltener Fund; ideal zum Tauschen." }
+      }
     };
-    // Normalize shard_lantern_2 name object
-    ITEMS.shard_lantern_2.name = { en: "Mica Pane", fr: "Vitre Mica", de: "Glimmerscheibe" };
 
     const POTION_RECIPES = [
       { id: "root_stride", name: { en: "Reach Tonic", fr: "Tonique Allonge", de: "Reichweitentrank" }, ingredients: ["dew_cap", "copper_moss"], effectType: "range", durationMin: 25, perk: { en: "2x harvest reach", fr: "Portée x2", de: "2x Reichweite" } },
@@ -316,15 +378,61 @@
     ];
 
     const ARTIFACTS = [
-      { id: "astrolabe", name: "Wayfinder Astrolabe", shards: ["shard_astrolabe_1", "shard_astrolabe_2", "shard_astrolabe_3"], perk: "+50% fog clearing" },
-      { id: "moondial", name: "Moon-Dial", shards: ["shard_moondial_1", "shard_moondial_2", "shard_moondial_3"], perk: "+15m reach" },
-      { id: "sickle", name: "Obsidian Sickle", shards: ["shard_sickle_1", "shard_sickle_2", "shard_sickle_3"], perk: "35% 2x flora" },
-      { id: "crown", name: "Grove Crown", shards: ["shard_crown_1", "shard_crown_2", "shard_crown_3"], perk: "Radar sight" },
-      { id: "compass", name: "Leyline Compass", shards: ["shard_compass_1", "shard_compass_2", "shard_compass_3"], perk: "+10m reach" },
-      { id: "vial", name: "Ever-Vial", shards: ["shard_vial_1", "shard_vial_2", "shard_vial_3"], perk: "2x potion time" },
-      { id: "loom", name: "Mycelial Loom", shards: ["shard_loom_1", "shard_loom_2", "shard_loom_3"], perk: "25% bonus shard" },
-      { id: "lantern", name: "Wisp Lantern", shards: ["shard_lantern_1", "shard_lantern_2", "shard_lantern_3"], perk: "+40% rare odds" }
+      { id: "astrolabe", name: { en: "Wayfinder Astrolabe", fr: "Astrolabe Guide", de: "Wegweiser-Astrolabium" }, shards: ["shard_astrolabe_1", "shard_astrolabe_2", "shard_astrolabe_3"], perk: { en: "+50% fog clearing", fr: "+50% brouillard levé", de: "+50% Nebelblick" } },
+      { id: "moondial", name: { en: "Moon-Dial", fr: "Cadran Lunaire", de: "Monduhr" }, shards: ["shard_moondial_1", "shard_moondial_2", "shard_moondial_3"], perk: { en: "+15m reach", fr: "+15 m portée", de: "+15 m Reichweite" } },
+      { id: "sickle", name: { en: "Obsidian Sickle", fr: "Faucille Obsidienne", de: "Obsidiansichel" }, shards: ["shard_sickle_1", "shard_sickle_2", "shard_sickle_3"], perk: { en: "35% 2x flora", fr: "35 % flore x2", de: "35 % Flora x2" } },
+      { id: "crown", name: { en: "Grove Crown", fr: "Couronne Bosquet", de: "Hainkrone" }, shards: ["shard_crown_1", "shard_crown_2", "shard_crown_3"], perk: { en: "Radar sight", fr: "Vue radar", de: "Radarsicht" } },
+      { id: "compass", name: { en: "Leyline Compass", fr: "Boussole Tellurique", de: "Leylinien-Kompass" }, shards: ["shard_compass_1", "shard_compass_2", "shard_compass_3"], perk: { en: "+10m reach", fr: "+10 m portée", de: "+10 m Reichweite" } },
+      { id: "vial", name: { en: "Ever-Vial", fr: "Fiole Éternelle", de: "Ewigkeitsphiole" }, shards: ["shard_vial_1", "shard_vial_2", "shard_vial_3"], perk: { en: "2x potion time", fr: "Durée potion x2", de: "2x Trankdauer" } },
+      { id: "loom", name: { en: "Mycelial Loom", fr: "Métier Mycélien", de: "Myzel-Webstuhl" }, shards: ["shard_loom_1", "shard_loom_2", "shard_loom_3"], perk: { en: "25% bonus shard", fr: "25 % éclat bonus", de: "25 % Bonussplitter" } },
+      { id: "lantern", name: { en: "Wisp Lantern", fr: "Lanterne Follet", de: "Irrlichtlaterne" }, shards: ["shard_lantern_1", "shard_lantern_2", "shard_lantern_3"], perk: { en: "+40% rare odds", fr: "+40 % chances rares", de: "+40 % Seltenheit" } }
     ];
+
+    // Populate 24 localized shard entries linked to their artifact sets
+    const SHARD_META = [
+      ["shard_astrolabe_1", "astrolabe", "uncommon", "Astrolabe Rim", "Anneau Astrolabe", "Astrolab-Rand"],
+      ["shard_astrolabe_2", "astrolabe", "rare",     "Star Lens", "Lentille Stellaire", "Sternlinse"],
+      ["shard_astrolabe_3", "astrolabe", "epic",     "Brass Meridian", "Méridien Laiton", "Messingmeridian"],
+      ["shard_moondial_1",  "moondial",  "uncommon", "Basalt Crescent", "Croissant Basalte", "Basaltmond"],
+      ["shard_moondial_2",  "moondial",  "rare",     "Silver Gnomon", "Style Argenté", "Silberzeiger"],
+      ["shard_moondial_3",  "moondial",  "epic",     "Lunar Core", "Cœur Lunaire", "Mondkern"],
+      ["shard_sickle_1",    "sickle",    "uncommon", "Obsidian Blade", "Lame Obsidienne", "Obsidianklinge"],
+      ["shard_sickle_2",    "sickle",    "uncommon", "Rowan Grip", "Manche Sorbier", "Ebereschengriff"],
+      ["shard_sickle_3",    "sickle",    "rare",     "Verdant Binding", "Lien Verdoyant", "Rankenbindung"],
+      ["shard_crown_1",     "crown",     "rare",     "Root Band", "Anneau Racine", "Wurzelreif"],
+      ["shard_crown_2",     "crown",     "epic",     "Amber Stone", "Pierre Ambre", "Bernsteinkern"],
+      ["shard_crown_3",     "crown",     "mythic",   "First Seed", "Première Graine", "Ursamen"],
+      ["shard_compass_1",   "compass",   "uncommon", "Lodestone Tip", "Aiguille Magnétique", "Magnetnadel"],
+      ["shard_compass_2",   "compass",   "rare",     "Runed Bezel", "Cadran Runique", "Runenring"],
+      ["shard_compass_3",   "compass",   "rare",     "Emerald Pivot", "Pivot Émeraude", "Smaragdachse"],
+      ["shard_vial_1",      "vial",      "uncommon", "Quartz Flask", "Fiole Quartz", "Quarzflasche"],
+      ["shard_vial_2",      "vial",      "rare",     "Copper Cap", "Bouchon Cuivre", "Kupferkappe"],
+      ["shard_vial_3",      "vial",      "epic",     "Spore Filigree", "Filigrane Spores", "Sporenfiligran"],
+      ["shard_loom_1",      "loom",      "rare",     "Stone Shuttle", "Navette Pierre", "Steinschiffchen"],
+      ["shard_loom_2",      "loom",      "rare",     "Spore Thread", "Fil de Spore", "Sporenfaden"],
+      ["shard_loom_3",      "loom",      "epic",     "Grove Spindle", "Fuseau Bosquet", "Hainspindel"],
+      ["shard_lantern_1",   "lantern",   "uncommon", "Iron Cage", "Cage Fer", "Eisenkäfig"],
+      ["shard_lantern_2",   "lantern",   "rare",     "Mica Pane", "Vitre Mica", "Glimmerscheibe"],
+      ["shard_lantern_3",   "lantern",   "mythic",   "Foxfire Wick", "Mèche Feux-Follets", "Irrlichtdocht"]
+    ];
+    for (const [id, relic, rarity, en, fr, de] of SHARD_META) {
+      const art = ARTIFACTS.find((a) => a.id === relic);
+      const idx = art.shards.indexOf(id) + 1;
+      ITEMS[id] = {
+        id, kind: "shard", rarity, relic,
+        name: { en, fr, de },
+        looks: {
+          en: `Carved fragment (${idx}/3) etched with faint moss-lit runes.`,
+          fr: `Fragment gravé (${idx}/3) aux runes vert pâle.`,
+          de: `Graviertes Stück (${idx}/3) mit blassen Runen.`
+        },
+        use: {
+          en: `Collect all 3 shards to restore ${art.name.en}.`,
+          fr: `Réunissez les 3 éclats pour restaurer ${art.name.fr}.`,
+          de: `Alle 3 Splitter fügen ${art.name.de} zusammen.`
+        }
+      };
+    }
 
     const DEFAULT_CENTER = { lat: 40.1811, lng: 44.5136 };
     const CELL_DEG = 0.0045;
@@ -343,14 +451,16 @@
       activeBuff: JSON.parse(localStorage.getItem("vr_active_buff") || "null"),
       weatherMult: 1.0,
       selectedUid: null,
+      selectedNodeItemId: null,
       navigatingUid: null,
       codexFilter: "all",
-      simWalk: false, // OFF by default unless GPS fails
+      simWalk: false,
       map: null, playerMarker: null, rangeCircle: null, navLine: null, nodeMarkersLayer: null, fogCanvas: null
     };
 
     const t = (key) => I18N[state.lang]?.[key] || I18N.en[key];
-    const itemName = (item) => item.name[state.lang] || item.name.en;
+    const loc = (obj) => obj?.[state.lang] || obj?.en || "";
+    const rarityLabel = (r) => I18N[state.lang]?.rarity?.[r] || I18N.en.rarity[r];
 
     function saveState() {
       localStorage.setItem("vr_lang", state.lang);
@@ -372,6 +482,9 @@
       applyI18n();
       renderNodeMarkers();
       refreshSelectedNodeCard();
+      if (document.getElementById("modal-satchel").classList.contains("modal-open")) renderSatchel();
+      if (document.getElementById("modal-alchemy").classList.contains("modal-open")) renderAlchemy();
+      if (document.getElementById("modal-codex").classList.contains("modal-open")) renderCodex();
     }
 
     function applyI18n() {
@@ -380,11 +493,32 @@
       document.getElementById("lbl-walked").textContent = t("walked");
       document.getElementById("lbl-relics").textContent = t("relics");
       document.getElementById("lbl-nodes").textContent = t("nodes");
+      document.getElementById("btn-reseed").textContent = t("expand");
+      document.getElementById("btn-center").textContent = t("center");
       document.getElementById("tab-radar").textContent = t("radar");
       document.getElementById("tab-alchemy").textContent = t("brew");
       document.getElementById("tab-codex").textContent = t("codex");
       const count = Object.values(state.inventory).reduce((a, b) => a + b, 0);
       document.getElementById("tab-satchel").innerHTML = `${t("bag")} (<span id="nav-satchel-count">${count}</span>)`;
+
+      document.getElementById("satchel-title").textContent = t("satchelTitle");
+      document.getElementById("satchel-sub").textContent = t("satchelSub");
+      document.getElementById("pending-gifts-label").textContent = t("pendingGifts");
+      document.getElementById("redeem-label").textContent = t("redeemLabel");
+      document.getElementById("btn-claim").textContent = t("claim");
+
+      document.getElementById("alchemy-title").textContent = t("alchemyTitle");
+      document.getElementById("alchemy-sub").textContent = t("alchemySub");
+      document.getElementById("subtab-potions").textContent = t("tabMortar");
+      document.getElementById("subtab-relics").innerHTML = `${t("tabRelics")} (<span id="relic-tab-count">${state.restoredRelics.length}/${ARTIFACTS.length}</span>)`;
+      document.getElementById("btn-brew").textContent = t("brew");
+
+      document.getElementById("codex-title").textContent = t("codexTitle");
+      document.getElementById("codex-sub").textContent = t("codexSub");
+      document.getElementById("cf-all").textContent = t("cfAll");
+      document.getElementById("cf-flora").textContent = t("cfFlora");
+      document.getElementById("cf-shard").textContent = t("cfShard");
+      document.getElementById("cf-potions").textContent = t("cfPotions");
     }
 
     function cellKeyFor(lat, lng) { return `${Math.floor(lat / CELL_DEG)}_${Math.floor(lng / CELL_DEG)}`; }
@@ -601,7 +735,7 @@
                  style="width:${size}px;height:${size}px;border:2px solid ${r.color};box-shadow:0 0 10px ${r.color}66;">
               ${getSvg(item.kind, r.color, Math.round(size * 0.56))}
             </div>
-            ${showLabel ? `<span class="node-label">${itemName(item)}</span>` : ""}
+            ${showLabel ? `<span class="node-label">${loc(item.name)}</span>` : ""}
           </div>`;
         const icon = L.divIcon({ className: "", html, iconSize: [size + 40, size + 18], iconAnchor: [(size + 40) / 2, size / 2] });
         const marker = L.marker([node.lat, node.lng], { icon }).addTo(state.nodeMarkersLayer);
@@ -622,7 +756,7 @@
         color: state.navigatingUid ? "#38bdf8" : "#fbbf24", weight: 2.5, dashArray: "6,6", opacity: 0.9
       }).addTo(state.map);
       pill.classList.remove("hidden");
-      document.getElementById("nav-pill-text").textContent = `${itemName(ITEMS[node.itemId])} • ${dist}m`;
+      document.getElementById("nav-pill-text").textContent = `${loc(ITEMS[node.itemId].name)} • ${dist}m`;
     }
 
     function toggleNavigationToSelected() {
@@ -639,6 +773,7 @@
       if (!node || !state.playerPos) { card.classList.add("hidden"); return; }
 
       const item = ITEMS[node.itemId];
+      state.selectedNodeItemId = item.id;
       const dist = Math.round(haversineMeters(state.playerPos, node));
       const range = getHarvestRadius();
       const r = RARITY[item.rarity];
@@ -646,10 +781,10 @@
       card.classList.remove("hidden");
       document.getElementById("hc-icon").innerHTML = getSvg(item.kind, r.color, 36);
       const badge = document.getElementById("hc-rarity");
-      badge.textContent = r.label; badge.className = `badge badge-xs font-bold uppercase ${r.badge}`;
-      document.getElementById("hc-kind").textContent = item.kind;
-      document.getElementById("hc-name").textContent = itemName(item);
-      document.getElementById("hc-role").textContent = item.kind === "shard" ? t("roleShard") : item.kind === "herb" ? t("roleHerb") : t("roleFungi");
+      badge.textContent = rarityLabel(item.rarity); badge.className = `badge badge-xs font-bold uppercase ${r.badge}`;
+      document.getElementById("hc-kind").textContent = kindLabel(item.kind);
+      document.getElementById("hc-name").textContent = loc(item.name);
+      document.getElementById("hc-role").textContent = loc(item.use);
       document.getElementById("hc-dist").textContent = `${dist}m`;
       document.getElementById("hc-meta").textContent = `${node.purity}%`;
 
@@ -669,6 +804,12 @@
         hBtn.disabled = true; hBtn.textContent = `${dist - range}${t("tooFar")}`;
         hBtn.className = "btn btn-sm w-full mt-1.5 min-h-10 font-bold bg-emerald-950/80 text-emerald-300/70 border-emerald-500/20";
       }
+    }
+
+    function kindLabel(kind) {
+      if (kind === "shard") return t("kindShard");
+      if (kind === "herb") return t("kindHerb");
+      return t("kindFungi");
     }
 
     function stepSimTowardSelected() {
@@ -735,17 +876,17 @@
         const item = ITEMS[id], r = RARITY[item.rarity];
         return `
           <div class="bg-black/40 border border-emerald-500/25 rounded-xl p-2.5 flex flex-col justify-between">
-            <div>
+            <button onclick="openEntryModal('${id}')" class="text-left">
               <div class="flex items-center justify-between">
-                ${getSvg(id, r.color, 24)}
+                ${getSvg(item.kind, r.color, 24)}
                 <span class="font-mono text-xs font-black text-white">x${c}</span>
               </div>
-              <div class="font-bold text-xs text-white mt-1 truncate">${itemName(item)}</div>
-              <div class="text-[10px] font-bold" style="color:${r.color}">${r.label} • ${item.kind}</div>
-            </div>
+              <div class="font-bold text-xs text-white mt-1 truncate">${loc(item.name)}</div>
+              <div class="text-[10px] font-bold" style="color:${r.color}">${rarityLabel(item.rarity)} • ${kindLabel(item.kind)}</div>
+            </button>
             <button onclick="packageGift('${id}')" class="btn btn-xs btn-ghost border border-amber-400/30 mt-2 text-[10px] text-amber-200">Gift (-1)</button>
           </div>`;
-      }).join("") : `<div class="col-span-full text-center py-6 text-xs text-emerald-200/60">Empty</div>`;
+      }).join("") : `<div class="col-span-full text-center py-6 text-xs text-emerald-200/60">${t("emptyBag")}</div>`;
 
       const pBox = document.getElementById("pending-gifts-box");
       const pList = document.getElementById("pending-gifts-list");
@@ -753,13 +894,12 @@
       pList.innerHTML = state.pendingGifts.map((g, i) => `
         <div class="flex items-center justify-between bg-black/40 border border-amber-400/25 rounded-lg px-2.5 py-1.5 text-[11px] font-mono">
           <span class="truncate">${g.code}</span>
-          <button onclick="refundGift(${i})" class="btn btn-ghost btn-xs text-rose-300">Undo</button>
+          <button onclick="refundGift(${i})" class="btn btn-ghost btn-xs text-rose-300">${t("undo")}</button>
         </div>`).join("");
     }
 
     function packageGift(itemId) {
-      if (!(state.inventory[itemId] > 0)) return;
-      if (!confirm(t("giftConfirm"))) return;
+      if (!(state.inventory[itemId] > 0) || !confirm(t("giftConfirm"))) return;
       state.inventory[itemId] -= 1;
       const sig = Math.abs(itemId.split("").reduce((a, c) => a + c.charCodeAt(0), 0) * 17).toString(36).toUpperCase();
       const code = `VR-${itemId.toUpperCase()}-${sig}`;
@@ -767,7 +907,7 @@
       navigator.clipboard?.writeText(code);
       saveState(); updateHud(); renderSatchel();
       const fb = document.getElementById("trade-feedback");
-      fb.textContent = `Copied: ${code}`; fb.classList.remove("hidden");
+      fb.textContent = code; fb.classList.remove("hidden");
     }
 
     function refundGift(index) {
@@ -786,29 +926,29 @@
       const id = parts[1]?.toLowerCase();
       const sig = id ? Math.abs(id.split("").reduce((a, c) => a + c.charCodeAt(0), 0) * 17).toString(36).toUpperCase() : "";
       if (parts.length !== 3 || parts[0] !== "VR" || !ITEMS[id] || parts[2] !== sig) {
-        fb.textContent = "Invalid code."; fb.classList.remove("hidden"); return;
+        fb.textContent = "!"; fb.classList.remove("hidden"); return;
       }
       state.inventory[id] = (state.inventory[id] || 0) + 1;
       input.value = "";
       saveState(); updateHud(); renderSatchel();
-      fb.textContent = `+1 ${itemName(ITEMS[id])}`; fb.classList.remove("hidden");
+      fb.textContent = `+1 ${loc(ITEMS[id].name)}`; fb.classList.remove("hidden");
     }
 
     function renderAlchemy() {
       const owned = Object.entries(state.inventory).filter(([id, c]) => c > 0 && ITEMS[id]?.kind !== "shard");
-      const opts = owned.length ? owned.map(([id, c]) => `<option value="${id}">${itemName(ITEMS[id])} (x${c})</option>`).join("") : `<option value="">-</option>`;
+      const opts = owned.length ? owned.map(([id, c]) => `<option value="${id}">${loc(ITEMS[id].name)} (x${c})</option>`).join("") : `<option value="">-</option>`;
       document.getElementById("mortar-slot-1").innerHTML = opts;
       document.getElementById("mortar-slot-2").innerHTML = opts;
       if (owned.length > 1) document.getElementById("mortar-slot-2").selectedIndex = 1;
 
       document.getElementById("grimoire-list").innerHTML = POTION_RECIPES.map((rec) => {
         const known = state.discoveredRecipes.includes(rec.id);
-        const ing = rec.ingredients.map((id) => itemName(ITEMS[id])).join(" + ");
+        const ing = rec.ingredients.map((id) => loc(ITEMS[id].name)).join(" + ");
         return `
           <div class="bg-black/40 border border-purple-400/25 rounded-xl p-2.5 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="font-bold text-xs text-purple-300 truncate">${known ? (rec.name[state.lang] || rec.name.en) : "???"}</div>
-              <div class="text-[10px] text-emerald-100/75">${known ? `${ing} • ${rec.perk[state.lang] || rec.perk.en}` : ing}</div>
+              <div class="font-bold text-xs text-purple-300 truncate">${known ? loc(rec.name) : "???"}</div>
+              <div class="text-[10px] text-emerald-100/75">${ing} • ${loc(rec.perk)} (${rec.durationMin}m)</div>
             </div>
             ${known ? `<button onclick="quickBrew('${rec.id}')" class="btn btn-xs btn-outline border-purple-400/50 text-purple-200 shrink-0">${t("brew")}</button>` : ""}
           </div>`;
@@ -821,12 +961,15 @@
         return `
           <div class="bg-black/40 border ${done ? "border-amber-400/60" : "border-emerald-500/25"} rounded-xl p-3">
             <div class="flex items-center justify-between text-xs font-bold">
-              <span class="${done ? "text-amber-300" : "text-white"}">${art.name}</span>
+              <span class="${done ? "text-amber-300" : "text-white"}">${loc(art.name)}</span>
               <span class="font-mono text-emerald-300">${ownedCount}/3</span>
             </div>
             <progress class="progress ${done ? "progress-warning" : "progress-success"} w-full h-1.5 mt-1.5" value="${ownedCount}" max="3"></progress>
-            <div class="text-[10px] text-emerald-100/75 mt-1">${art.perk}</div>
-            ${canRestore ? `<button onclick="restoreArtifact('${art.id}')" class="btn btn-xs btn-warning w-full mt-2 font-bold">Restore</button>` : ""}
+            <div class="text-[10px] text-emerald-100/75 mt-1">${loc(art.perk)}</div>
+            <div class="flex flex-wrap gap-1 mt-1.5">
+              ${art.shards.map((s) => `<button onclick="openEntryModal('${s}')" class="badge badge-xs ${((state.inventory[s] || 0) > 0 || done) ? "badge-success" : "badge-ghost opacity-60"}">${loc(ITEMS[s].name)}</button>`).join("")}
+            </div>
+            ${canRestore ? `<button onclick="restoreArtifact('${art.id}')" class="btn btn-xs btn-warning w-full mt-2 font-bold">${t("restore")}</button>` : ""}
           </div>`;
       }).join("");
     }
@@ -835,13 +978,13 @@
       const a = document.getElementById("mortar-slot-1").value, b = document.getElementById("mortar-slot-2").value;
       const msg = document.getElementById("mortar-msg");
       if (!a || !b) return;
-      if (a === b && (state.inventory[a] || 0) < 2) { msg.textContent = "x2"; msg.classList.remove("hidden"); return; }
+      if (a === b && (state.inventory[a] || 0) < 2) { msg.textContent = t("needTwo"); msg.classList.remove("hidden"); return; }
       const match = POTION_RECIPES.find((r) => (r.ingredients[0] === a && r.ingredients[1] === b) || (r.ingredients[0] === b && r.ingredients[1] === a));
-      if (!match) { msg.textContent = "No match"; msg.classList.remove("hidden"); return; }
+      if (!match) { msg.textContent = t("noMatch"); msg.classList.remove("hidden"); return; }
       state.inventory[a] -= 1; state.inventory[b] -= 1;
       if (!state.discoveredRecipes.includes(match.id)) state.discoveredRecipes.push(match.id);
       activatePotion(match);
-      msg.textContent = `${match.name[state.lang] || match.name.en} OK`; msg.classList.remove("hidden");
+      msg.textContent = `${loc(match.name)} ?`; msg.classList.remove("hidden");
       renderAlchemy();
     }
 
@@ -867,7 +1010,7 @@
         }
         renderNodeMarkers();
       } else {
-        state.activeBuff = { name: rec.name[state.lang] || rec.name.en, type: rec.effectType, expires: Date.now() + rec.durationMin * mult * 60 * 1000 };
+        state.activeBuff = { name: loc(rec.name), type: rec.effectType, expires: Date.now() + rec.durationMin * mult * 60 * 1000 };
       }
       saveState(); updateHud(); tickBuffTimer(); playChime();
     }
@@ -882,33 +1025,78 @@
 
     function filterCodex(f) {
       state.codexFilter = f;
-      ["all", "flora", "shard"].forEach((k) => document.getElementById(`cf-${k}`).className = `btn btn-xs ${k === f ? "btn-success" : "btn-ghost border-emerald-500/30"}`);
+      ["all", "flora", "shard", "potions"].forEach((k) => {
+        document.getElementById(`cf-${k}`).className = `btn btn-xs ${k === f ? "btn-success" : "btn-ghost border-emerald-500/30"}`;
+      });
       renderCodex();
     }
 
     function renderCodex() {
-      const list = Object.values(ITEMS).filter((item) => {
+      const listEl = document.getElementById("codex-list");
+      if (state.codexFilter === "potions") {
+        listEl.innerHTML = POTION_RECIPES.map((rec) => {
+          const known = state.discoveredRecipes.includes(rec.id);
+          const ing = rec.ingredients.map((id) => loc(ITEMS[id].name)).join(" + ");
+          return `
+            <div class="bg-black/40 border border-purple-400/25 rounded-xl p-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-purple-300">${known ? loc(rec.name) : "???"}</span>
+                <span class="font-mono text-[11px] text-amber-300">${rec.durationMin}m</span>
+              </div>
+              <div class="text-xs text-emerald-100/80 mt-1">${ing}</div>
+              <div class="text-[11px] text-emerald-300/90 mt-0.5">${loc(rec.perk)}</div>
+            </div>`;
+        }).join("");
+        return;
+      }
+
+      const items = Object.values(ITEMS).filter((item) => {
         if (state.codexFilter === "flora") return item.kind !== "shard";
         if (state.codexFilter === "shard") return item.kind === "shard";
         return true;
       });
-      document.getElementById("codex-list").innerHTML = list.map((item) => {
+      listEl.innerHTML = items.map((item) => {
         const r = RARITY[item.rarity];
         const owned = state.inventory[item.id] || 0;
         const relicDone = item.relic && state.restoredRelics.includes(item.relic);
-        const role = item.kind === "shard" ? (ARTIFACTS.find((a) => a.id === item.relic)?.name || "Relic") : t(item.kind === "herb" ? "roleHerb" : "roleFungi");
         return `
-          <div class="bg-black/40 border border-emerald-500/20 rounded-xl p-2.5 flex items-center gap-3">
+          <button onclick="openEntryModal('${item.id}')" class="w-full text-left bg-black/40 hover:bg-emerald-950/60 border border-emerald-500/20 rounded-xl p-2.5 flex items-center gap-3">
             <div class="w-10 h-10 rounded-lg bg-black/50 flex items-center justify-center shrink-0" style="border:1px solid ${r.color}55">${getSvg(item.kind, r.color, 22)}</div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-white truncate">${itemName(item)}</span>
-                <span class="font-mono text-[11px] font-bold text-emerald-300">${relicDone ? "✓" : `x${owned}`}</span>
+                <span class="font-bold text-xs text-white truncate">${loc(item.name)}</span>
+                <span class="font-mono text-[11px] font-bold text-emerald-300">${relicDone ? "?" : `x${owned}`}</span>
               </div>
-              <div class="text-[10px] text-emerald-100/70">${r.label} • ${role}</div>
+              <div class="text-[10px] text-emerald-100/70 truncate">${rarityLabel(item.rarity)} • ${kindLabel(item.kind)} • ${loc(item.use)}</div>
             </div>
-          </div>`;
+          </button>`;
       }).join("");
+    }
+
+    function openEntryModal(itemId) {
+      const item = ITEMS[itemId];
+      if (!item) return;
+      const r = RARITY[item.rarity];
+      const owned = state.inventory[item.id] || 0;
+      const art = item.relic ? ARTIFACTS.find((a) => a.id === item.relic) : null;
+      const relicDone = art && state.restoredRelics.includes(art.id);
+      const potions = POTION_RECIPES.filter((p) => p.ingredients.includes(item.id)).map((p) => loc(p.name));
+
+      document.getElementById("entry-icon").style.border = `1px solid ${r.color}88`;
+      document.getElementById("entry-icon").innerHTML = getSvg(item.kind, r.color, 34);
+      const badge = document.getElementById("entry-rarity");
+      badge.textContent = `${rarityLabel(item.rarity)} • ${kindLabel(item.kind)}`;
+      badge.className = `badge badge-xs font-bold uppercase ${r.badge}`;
+      document.getElementById("entry-title").textContent = loc(item.name);
+
+      document.getElementById("entry-body").innerHTML = `
+        <div><span class="font-bold text-emerald-300">${t("lblLooks")}:</span> ${loc(item.looks)}</div>
+        <div><span class="font-bold text-emerald-300">${t("lblUse")}:</span> ${loc(item.use)}</div>
+        <div><span class="font-bold text-emerald-300">${t("lblPotions")}:</span> ${potions.length ? potions.join(", ") : t("none")}</div>
+        <div><span class="font-bold text-emerald-300">${t("lblRelic")}:</span> ${art ? `${loc(art.name)} (${loc(art.perk)})` : t("none")}</div>
+        <div><span class="font-bold text-emerald-300">${t("lblStatus")}:</span> ${relicDone ? t("restored") : `${t("owned")} x${owned}`}</div>
+      `;
+      document.getElementById("modal-entry").classList.add("modal-open");
     }
 
     function switchView(tab) {
@@ -930,7 +1118,8 @@
     function updateHud() {
       document.getElementById("hud-dist").textContent = `${(state.totalMeters / 1000).toFixed(2)} km`;
       document.getElementById("hud-relics").textContent = `${state.restoredRelics.length}/${ARTIFACTS.length}`;
-      document.getElementById("relic-tab-count").textContent = `${state.restoredRelics.length}/${ARTIFACTS.length}`;
+      const rTab = document.getElementById("relic-tab-count");
+      if (rTab) rTab.textContent = `${state.restoredRelics.length}/${ARTIFACTS.length}`;
       document.getElementById("hud-nodes").textContent = String(getActiveNodes().length);
       const count = Object.values(state.inventory).reduce((a, b) => a + b, 0);
       const el = document.getElementById("nav-satchel-count");

@@ -294,16 +294,7 @@
   </dialog>
 
   <script>
-    const ART_SRC = {
-      dew_cap: "image_generation_content/7971987424655599675",
-      amber_chanterelle: "image_generation_content/5960294670482068938",
-      ghost_truffle: "image_generation_content/17382580348544749502",
-      eclipse_spore: "image_generation_content/2593374633988999568",
-      frost_lichen: "image_generation_content/6629411371617598825",
-      wild_sage: "image_generation_content/2271442341245690256",
-      copper_moss: "image_generation_content/8010365360238916530",
-      silver_fern: "image_generation_content/9518118918071031182"
-    };
+    const ART_SRC = {};
 
     const RANKS = [
       { minXp: 0,   en: "Seedling",     fr: "Pousse",       de: "Keimling",    bonusM: 0 },
@@ -709,7 +700,7 @@
       for (const node of getActiveNodes()) {
         const item = ITEMS[node.itemId]; if (!item) continue;
         const dist = Math.round(haversineMeters(state.playerPos, node)), r = RARITY[item.rarity];
-        const html = `<div class="node-wrap"><div class="node-marker ${dist <= range ? "in-range" : ""} ${node.uid === state.selectedUid ? "selected" : ""}" style="width:${size}px;height:${size}px;border:2px solid ${r.color};">${getSvg(item.kind, r.color, Math.round(size * 0.56))}</div>${showLabel ? `<span class="node-label">${loc(item.name)}</span>` : ""}</div>`;
+        const html = `<div class="node-wrap"><div class="node-marker ${dist <= range ? "in-range" : ""} ${node.uid === state.selectedUid ? "selected" : ""}" style="width:${size}px;height:${size}px;border:2px solid ${r.color};">${pic(item, size-4)}</div>${showLabel ? `<span class="node-label">${loc(item.name)}</span>` : ""}</div>`;
         const marker = L.marker([node.lat, node.lng], { icon: L.divIcon({ className: "", html, iconSize: [size + 40, size + 18], iconAnchor: [(size + 40) / 2, size / 2] }) }).addTo(state.nodeMarkersLayer);
         marker.on("click", () => { state.selectedUid = node.uid; renderNodeMarkers(); refreshSelectedNodeCard(); });
       }
@@ -735,7 +726,7 @@
       const item = ITEMS[node.itemId]; state.selectedNodeItemId = item.id;
       const dist = Math.round(haversineMeters(state.playerPos, node)), range = getHarvestRadius(), r = RARITY[item.rarity];
       card.classList.remove("hidden");
-      document.getElementById("hc-icon").innerHTML = ART_SRC[item.id] ? `<img src="${ART_SRC[item.id]}" alt="${loc(item.name)}" class="w-12 h-12 object-contain" />` : getSvg(item.kind, r.color, 36);
+      document.getElementById("hc-icon").innerHTML = ART_SRC[item.id] ? `<img src="${ART_SRC[item.id]}" alt="${loc(item.name)}" class="w-12 h-12 object-contain" />` : pic(item, 42);
       const badge = document.getElementById("hc-rarity"); badge.textContent = `${rarityLabel(item.rarity)} • ${t(item.kind === "shard" ? "kindShard" : item.kind === "herb" ? "kindHerb" : "kindFungi")}`; badge.className = `badge badge-xs font-bold uppercase ${r.badge}`;
       document.getElementById("hc-biome").textContent = loc(item.habitat);
       document.getElementById("hc-name").textContent = loc(item.name);
@@ -775,7 +766,7 @@
     }
 
     function getHarvestRadius() {
-      let r = 30 + getRank().bonusM;
+      let r = 50 + getRank().bonusM;
       if (state.restoredRelics.includes("moondial")) r += 15;
       if (state.restoredRelics.includes("compass")) r += 10;
       if (state.activeBuff?.type === "range" && state.activeBuff.expires > Date.now()) r *= 2;
@@ -810,7 +801,7 @@
       const grid = document.getElementById("satchel-grid"), entries = Object.entries(state.inventory).filter(([, c]) => c > 0);
       grid.innerHTML = entries.length ? entries.map(([id, c]) => {
         const item = ITEMS[id], r = RARITY[item.rarity];
-        return `<div class="bg-black/40 border border-emerald-500/25 rounded-xl p-2.5 flex flex-col justify-between"><button onclick="openEntryModal('${id}')" class="text-left"><div class="flex items-center justify-between">${getSvg(item.kind, r.color, 22)}<span class="font-mono text-xs font-black">x${c}</span></div><div class="font-bold text-xs text-white mt-1 truncate">${loc(item.name)}</div></button><div class="flex gap-1 mt-2">${item.kind !== "shard" ? `<button onclick="sellFlora('${id}')" class="btn btn-xs btn-ghost border-sky-400/30 flex-1 text-[10px] text-sky-200">${t("sellDew")}</button>` : ""}<button onclick="packageGift('${id}')" class="btn btn-xs btn-ghost border-amber-400/30 flex-1 text-[10px] text-amber-200">Gift</button></div></div>`;
+        return `<div class="bg-black/40 border border-emerald-500/25 rounded-xl p-2.5 flex flex-col justify-between"><button onclick="openEntryModal('${id}')" class="text-left"><div class="flex items-center justify-between">${pic(item, 28)}<span class="font-mono text-xs font-black">x${c}</span></div><div class="font-bold text-xs text-white mt-1 truncate">${loc(item.name)}</div></button><div class="flex gap-1 mt-2">${item.kind !== "shard" ? `<button onclick="sellFlora('${id}')" class="btn btn-xs btn-ghost border-sky-400/30 flex-1 text-[10px] text-sky-200">${t("sellDew")}</button>` : ""}<button onclick="packageGift('${id}')" class="btn btn-xs btn-ghost border-amber-400/30 flex-1 text-[10px] text-amber-200">Gift</button></div></div>`;
       }).join("") : `<div class="col-span-full text-center py-6 text-xs text-emerald-200/60">${t("emptyBag")}</div>`;
       const pBox = document.getElementById("pending-gifts-box"), pList = document.getElementById("pending-gifts-list");
       pBox.classList.toggle("hidden", !state.pendingGifts.length);
@@ -858,8 +849,8 @@
     function updateMortarPreview() {
       const a = document.getElementById("mortar-slot-1").value, b = document.getElementById("mortar-slot-2").value;
       const itemA = ITEMS[a], itemB = ITEMS[b];
-      if (itemA) document.getElementById("mortar-icon-1").innerHTML = getSvg(itemA.kind, RARITY[itemA.rarity].color, 26);
-      if (itemB) document.getElementById("mortar-icon-2").innerHTML = getSvg(itemB.kind, RARITY[itemB.rarity].color, 26);
+      if (itemA) document.getElementById("mortar-icon-1").innerHTML = pic(itemA, 32);
+      if (itemB) document.getElementById("mortar-icon-2").innerHTML = pic(itemB, 32);
       const match = POTION_RECIPES.find((r) => (r.ingredients[0] === a && r.ingredients[1] === b) || (r.ingredients[0] === b && r.ingredients[1] === a));
       document.getElementById("mortar-preview").innerHTML = match ? `<div class="font-black text-purple-200">? ${loc(match.name)}</div><div class="text-[11px] text-amber-300">${loc(match.perk)}</div>` : `<div class="text-[11px] text-emerald-200/70">${t("previewUnknown")}</div>`;
     }
@@ -908,7 +899,7 @@
       const items = Object.values(ITEMS).filter((item) => state.codexFilter === "flora" ? item.kind !== "shard" : state.codexFilter === "shard" ? item.kind === "shard" : true);
       listEl.innerHTML = items.map((item) => {
         const r = RARITY[item.rarity], owned = state.inventory[item.id] || 0, done = item.relic && state.restoredRelics.includes(item.relic);
-        const thumb = ART_SRC[item.id] ? `<img src="${ART_SRC[item.id]}" alt="${loc(item.name)}" class="w-9 h-9 object-contain" />` : getSvg(item.kind, r.color, 22);
+        const thumb = ART_SRC[item.id] ? `<img src="${ART_SRC[item.id]}" alt="${loc(item.name)}" class="w-9 h-9 object-contain" />` : pic(item, 28);
         return `<button onclick="openEntryModal('${item.id}')" class="w-full text-left bg-black/40 hover:bg-emerald-950/60 border border-emerald-500/20 rounded-xl p-2.5 flex items-center gap-3"><div class="w-11 h-11 rounded-lg bg-black/50 flex items-center justify-center shrink-0" style="border:1px solid ${r.color}55">${thumb}</div><div class="flex-1 min-w-0"><div class="flex items-center justify-between"><span class="font-bold text-xs text-white truncate">${loc(item.name)}</span><span class="font-mono text-[11px] font-bold text-emerald-300">${done ? "?" : `x${owned}`}</span></div><div class="text-[10px] text-amber-300/90">${rarityLabel(item.rarity)} • ${loc(item.habitat)}</div><div class="text-[10px] text-emerald-100/75 truncate">${loc(item.use)}</div></div></button>`;
       }).join("");
     }
@@ -919,7 +910,7 @@
       const art = item.relic ? ARTIFACTS.find((a) => a.id === item.relic) : null;
       const potions = POTION_RECIPES.filter((p) => p.ingredients.includes(item.id)).map((p) => loc(p.name));
       document.getElementById("entry-icon").style.border = `1px solid ${r.color}88`;
-      document.getElementById("entry-icon").innerHTML = ART_SRC[item.id] ? `<img src="${ART_SRC[item.id]}" alt="${loc(item.name)}" class="w-14 h-14 object-contain" />` : getSvg(item.kind, r.color, 34);
+      document.getElementById("entry-icon").innerHTML = ART_SRC[item.id] ? `<img src="${ART_SRC[item.id]}" alt="${loc(item.name)}" class="w-14 h-14 object-contain" />` : pic(item, 40);
       const badge = document.getElementById("entry-rarity"); badge.textContent = rarityLabel(item.rarity); badge.className = `badge badge-xs font-bold uppercase ${r.badge}`;
       document.getElementById("entry-title").textContent = loc(item.name);
       document.getElementById("entry-body").innerHTML = `<div><span class="font-bold text-emerald-300">${t("lblHabitat")}:</span> ${loc(item.habitat)}</div><div><span class="font-bold text-emerald-300">${t("lblLooks")}:</span> ${loc(item.looks)}</div><div><span class="font-bold text-emerald-300">${t("lblUse")}:</span> ${loc(item.use)}</div><div><span class="font-bold text-emerald-300">${t("lblPotions")}:</span> ${potions.length ? potions.join(", ") : t("none")}</div><div><span class="font-bold text-emerald-300">${t("lblRelic")}:</span> ${art ? loc(art.name) : t("none")}</div><div><span class="font-bold text-emerald-300">${t("lblStatus")}:</span> ${art && state.restoredRelics.includes(art.id) ? t("restored") : `${t("owned")} x${owned}`}</div>`;
@@ -961,5 +952,102 @@
 
     function haversineMeters(a, b) { const R = 6371000, dLat = ((b.lat - a.lat) * Math.PI) / 180, dLng = ((b.lng - a.lng) * Math.PI) / 180; const h = Math.sin(dLat / 2) ** 2 + Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
   </script>
+<style>
+#vr-bar{display:flex;gap:6px;pointer-events:auto}
+#vr-bar button{background:var(--panel-glass);border:1px solid var(--border-moss);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700}
+#vr-all{background:#f59e0b!important;color:#111827}
+#vr-sheet{position:fixed;inset:0;z-index:1200;background:#000b;display:none;align-items:center;justify-content:center}
+#vr-sheet>div{width:min(94vw,460px);max-height:84dvh;overflow:auto;background:#0b1f1a;border:1px solid #fbbf2466;border-radius:20px;padding:16px;font-size:13px;line-height:1.45}
+.vr-row{display:flex;gap:10px;align-items:center;background:#0006;border-radius:12px;padding:8px;margin-top:6px}
+.vr-row img{width:40px;height:40px}
+#vr-toast{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);z-index:1300;pointer-events:none;text-align:center;font-weight:900;color:#fde68a;text-shadow:0 2px 8px #000;width:90vw}
+.vr-p{position:fixed;left:50%;top:45%;z-index:1299;pointer-events:none;transition:.8s ease-out}
+.node-marker.in-range{box-shadow:0 0 14px #fde68a}
+@media(prefers-reduced-motion:reduce){.vr-p{display:none}}
+</style>
+<div id="vr-sheet" onclick="if(event.target===this)this.style.display='none'"><div></div></div><div id="vr-toast"></div>
+<script>
+/* ---------- ART: all 32 items drawn in code ---------- */
+const svg=b=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${b}</svg>`);
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`, C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, L=(d,c,w=3)=>P(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round"`);
+const FLORA={
+ dew_cap:P('M26 32h12l3 24H23z','#d1fae5')+P('M6 34C8 4 56 4 58 34Q32 44 6 34Z','#10b981')+C(22,20,4,'#a7f3d0')+C(40,16,3,'#ecfdf5')+C(47,28,3,'#a7f3d0'),
+ wild_sage:L('M32 60V14','#4d7c0f')+[20,34,48].map(y=>P(`M32 ${y+8}Q8 ${y+4} 12 ${y-8}Q30 ${y-6} 32 ${y+8}Q56 ${y+4} 52 ${y-8}Q34 ${y-6} 32 ${y+8}`,'#a3c9a8')).join('')+C(32,12,5,'#a78bfa')+C(27,18,3,'#8b5cf6')+C(37,18,3,'#8b5cf6'),
+ copper_moss:P('M4 52h56v8H4z','#57534e')+[[16,44,13],[47,45,13],[31,37,17]].map(a=>C(...a,'#b45309')).join('')+[[14,40],[24,30],[35,26],[41,36],[50,42],[28,42]].map(a=>C(...a,3,'#fbbf24')).join(''),
+ amber_chanterelle:P('M8 16Q20 26 32 16T56 16Q48 38 38 40L36 60h-8l-2-20Q16 38 8 16Z','#f59e0b')+L('M20 24L30 46M32 22v26M44 24L34 46','#fde68a',2),
+ silver_fern:L('M30 60Q26 30 44 6','#94a3b8')+[0,1,2,3,4,5].map(i=>{let y=50-i*8,x=29+i*1.6,w=18-i*2;return L(`M${x} ${y}q${-w/2} -2 ${-w} -9M${x} ${y}q${w/2} 0 ${w} -5`,'#e2e8f0',4)}).join(''),
+ ghost_truffle:P('M10 40Q6 18 28 14Q54 8 56 34Q58 56 34 56Q14 56 10 40Z','#ddd6fe')+L('M18 34q10-10 18 2t14-4M20 46q12-6 22 2M28 20q6 8 18 4','#8b5cf6',2),
+ frost_lichen:P('M6 54L14 38h38l8 16z','#475569')+[[20,36,11],[34,28,13],[46,38,10],[30,42,11]].map(a=>C(...a,'#bae6fd')).join('')+L('M34 18v20M24 28h20M27 21l14 14M41 21L27 35','#fff',2),
+ eclipse_spore:P('M28 34h8l4 24H24z','#334155')+P('M6 36C10 2 54 2 58 36Q32 28 6 36Z','#0f172a','stroke="#22d3ee" stroke-width="3"')+C(32,20,7,'#22d3ee')+C(35,18,6,'#0f172a')+C(12,50,2,'#67e8f9')+C(52,46,2,'#67e8f9')
+};
+const RING='<circle cx="32" cy="32" r="22" fill="none" stroke="COL" stroke-width="6"/>';
+const RELIC={
+ astrolabe:RING+L('M32 10v44M10 32h44M18 18l28 28','COL'),moondial:P('M44 8A26 26 0 1 0 56 44A22 22 0 0 1 44 8Z','COL'),
+ sickle:L('M18 58L32 38Q58 28 44 8Q62 40 30 42','COL',6),crown:P('M8 52V16l13 16L32 8l11 24 13-16v36z','COL'),
+ compass:RING+P('M32 12l8 20-8 20-8-20z','COL'),vial:P('M24 6h16v6h-4v10l14 26q2 10-8 10H22q-10 0-8-10l14-26V12h-4z','COL'),
+ loom:L('M12 8v48M52 8v48M12 14h40M12 50h40M22 14v36M32 14v36M42 14v36M12 32h40','COL'),lantern:P('M22 16h20l6 10v24l-6 8H22l-6-8V26z','none','stroke="COL" stroke-width="5"')+L('M32 4v12','COL')+C(32,40,9,'COL')
+};
+for(const id in FLORA)ART_SRC[id]=svg(FLORA[id]);
+for(const a of ARTIFACTS)a.shards.forEach((id,i)=>{const col=RARITY[ITEMS[id].rarity].color,sh=RELIC[a.id];ART_SRC[id]=svg(`<g opacity=".22">${sh.replaceAll('COL','#fff')}</g><clipPath id="c"><rect x="${i*21.4}" y="0" width="21.4" height="64"/></clipPath><g clip-path="url(#c)">${sh.replaceAll('COL',col)}</g>`)});
+function pic(item,n){return `<img src="${ART_SRC[item.id]}" alt="" style="width:${n}px;height:${n}px">`}
+
+/* ---------- RANKS, FACTS, TEXT ---------- */
+const R=(minXp,en,fr,de,bonusM)=>({minXp,en,fr,de,bonusM});
+RANKS.splice(0,RANKS.length,R(0,'Seedling','Pousse','Keimling',0),R(60,'Sprout','Germe','Spross',5),R(150,'Trailwatcher','Guetteur','Pfadwärter',10),R(350,'Rootweaver','Tisseur','Wurzelweber',15),R(700,'Grovekeeper','Gardien','Hainhüter',20),R(1200,'Archdruid','Archidruide','Erzdruide',30),R(2500,'Elder of the Grove','Ancien du Bosquet','Hainältester',40));
+const FACTS={
+dew_cap:['Many real mushrooms are about 90% water.','Beaucoup de champignons contiennent environ 90 % d’eau.','Viele Pilze bestehen zu etwa 90 % aus Wasser.'],
+wild_sage:['“Salvia” comes from the Latin for safe or healthy.','« Salvia » vient du latin : sain et sauf.','„Salvia“ kommt vom lateinischen Wort für heil, gesund.'],
+copper_moss:['Mosses have no true roots; tiny rhizoids anchor them.','Les mousses n’ont pas de vraies racines, mais des rhizoïdes.','Moose haben keine echten Wurzeln, nur Rhizoide.'],
+amber_chanterelle:['Chanterelles have ridges rather than true gills. Some look-alikes are poisonous.','La girolle a des plis, pas de vraies lames. Certains sosies sont toxiques.','Pfifferlinge haben Leisten statt Lamellen. Manche Doppelgänger sind giftig.'],
+silver_fern:['Ferns reproduce with spores, not seeds. The silver fern is a New Zealand emblem.','Les fougères ont des spores, pas de graines. La fougère argentée est un emblème néo-zélandais.','Farne vermehren sich durch Sporen. Der Silberfarn ist ein Symbol Neuseelands.'],
+ghost_truffle:['Truffles grow underground in partnership with tree roots.','Les truffes poussent sous terre, associées aux racines des arbres.','Trüffel wachsen unterirdisch im Bund mit Baumwurzeln.'],
+frost_lichen:['A lichen is a partnership: a fungus plus an alga or cyanobacterium.','Un lichen associe un champignon et une algue ou cyanobactérie.','Eine Flechte ist eine Partnerschaft aus Pilz und Alge oder Cyanobakterium.'],
+eclipse_spore:['Fungi are closer relatives of animals than of plants.','Les champignons sont plus proches des animaux que des plantes.','Pilze sind mit Tieren näher verwandt als mit Pflanzen.']};
+const li=()=>Math.max(0,['en','fr','de'].indexOf(state.lang)), T=(...a)=>a[li()]||a[0];
+let F=JSON.parse(localStorage.getItem('vr_fun')||'{}');
+F=Object.assign({day:'',streak:0,pod:0,seen:{},rank:-1,q:[0,0,0],m0:0,claimed:false},F);
+const keep=()=>localStorage.setItem('vr_fun',JSON.stringify(F));
+function newDay(){const d=new Date().toDateString();if(F.day===d)return;
+ const y=new Date(Date.now()-864e5).toDateString(),h=new Set(state.harvestedIds);
+ for(const k in state.worldCells)state.worldCells[k]=state.worldCells[k].filter(n=>!(/^(ping|astral|new)_/.test(n.uid)&&h.has(n.uid)));
+ state.harvestedIds=[];F.streak=F.day===y?F.streak+1:1;Object.assign(F,{day:d,q:[0,0,0],claimed:false,m0:state.totalMeters});keep();saveState()}
+const sheet=h=>{const e=document.getElementById('vr-sheet');e.firstChild.innerHTML=h+`<button class="btn btn-sm btn-success w-full mt-3" onclick="document.getElementById('vr-sheet').style.display='none'">OK</button>`;e.style.display='flex'};
+let tt;function toast(h){const e=document.getElementById('vr-toast');e.innerHTML=h;clearTimeout(tt);tt=setTimeout(()=>e.innerHTML='',2800)}
+function burst(){for(let i=0;i<14;i++){const p=document.createElement('div');p.className='vr-p';p.textContent=['?','??','??'][i%3];document.body.append(p);setTimeout(()=>{p.style.transform=`translate(${Math.cos(i)*140}px,${Math.sin(i)*140}px)`;p.style.opacity=0},20);setTimeout(()=>p.remove(),900)}navigator.vibrate?.(40)}
+
+/* ---------- GUIDE, RANK LADDER, QUESTS ---------- */
+function guide(){const rows=[
+['dew_cap',T('Walk into the glowing circle and harvest plants and fungi.','Entrez dans le cercle et récoltez plantes et champignons.','Geh in den Kreis und sammle Pflanzen und Pilze.')],
+['amber_chanterelle',T('Brew tab: 2 plants make a potion (more reach, sight or relic pieces).','Potions : 2 plantes donnent un bonus (portée, vue, éclats).','Tränke: 2 Pflanzen ergeben einen Bonus (Reichweite, Sicht, Splitter).')],
+['shard_crown_2',T('3 different shards restore a relic: a permanent power.','3 éclats différents restaurent une relique : pouvoir permanent.','3 verschiedene Splitter ergeben ein Relikt: dauerhafte Kraft.')],
+['silver_fern',T('Dewdrops ??: sell spare plants, then buy a shard ping in the Bag.','Gouttes ?? : vendez vos surplus puis achetez un éclat dans le Sac.','Tropfen ??: verkaufe Überschuss und kaufe in der Tasche einen Splitter.')],
+['eclipse_spore',T('XP raises your druid rank, which widens your reach.','L’XP augmente votre rang et donc votre portée.','XP erhöht deinen Rang und damit die Reichweite.')]];
+ sheet(`<h2 class="text-lg font-black">${T('How to play','Comment jouer','So geht’s')}</h2>`+rows.map(r=>`<div class="vr-row"><img src="${ART_SRC[r[0]]}" alt=""><span>${r[1]}</span></div>`).join('')+`<p class="mt-2 text-amber-300">? ${T('Watch the road. Never eat wild plants or mushrooms because of a game.','Regardez la route. Ne mangez jamais de cueillette sur la foi d’un jeu.','Achte auf den Verkehr. Iss nie Wildpflanzen oder Pilze wegen eines Spiels.')}</p>`)}
+function ladder(){sheet(`<h2 class="text-lg font-black">${T('Druid ranks','Rangs druidiques','Druidenränge')} · ${state.xp} XP</h2>`+RANKS.map((r,i)=>{const n=RANKS[i+1],cur=getRank()===r;return `<div class="vr-row" style="opacity:${state.xp>=r.minXp?1:.5};${cur?'outline:2px solid #fbbf24':''}"><b>${state.xp>=r.minXp?'??':'??'}</b><div style="flex:1"><b>${loc(r)}</b><div>${r.minXp} XP · ${T('reach','portée','Reichweite')} ${50+r.bonusM} m</div>${cur&&n?`<progress class="progress progress-warning w-full" value="${state.xp-r.minXp}" max="${n.minXp-r.minXp}"></progress>`:''}</div></div>`}).join('')+`<p class="mt-2">XP: ${T('harvest 15, shard 30, brew 35, relic 120, plus walking.','récolte 15, éclat 30, potion 35, relique 120, plus la marche.','Sammeln 15, Splitter 30, Brauen 35, Relikt 120, dazu Laufen.')}</p>`)}
+const goals=()=>[[T('Harvest 8 finds','Récoltez 8 trouvailles','Sammle 8 Funde'),F.q[0],8],[T('Brew 1 potion','Brassez 1 potion','Braue 1 Trank'),F.q[1],1],[T('Walk 500 m','Marchez 500 m','Laufe 500 m'),Math.floor(state.totalMeters-F.m0),500]];
+function quests(){sheet(`<h2 class="text-lg font-black">${T('Today’s quests','Quêtes du jour','Tagesaufgaben')} · ?? ${F.streak}</h2>`+goals().map(g=>`<div class="vr-row"><div style="flex:1">${g[1]>=g[2]?'?':'?'} ${g[0]} (${Math.min(g[1],g[2])}/${g[2]})<progress class="progress progress-success w-full" value="${Math.min(g[1],g[2])}" max="${g[2]}"></progress></div></div>`).join('')+`<p class="mt-2">?? ${T('All three: 40 ?? and a shard. Every 5th harvest also drops a shard.','Les trois : 40 ?? et un éclat. Chaque 5e récolte donne aussi un éclat.','Alle drei: 40 ?? und ein Splitter. Jede 5. Ernte bringt auch einen Splitter.')}</p>`)}
+function gift(){const open=ARTIFACTS.filter(a=>!state.restoredRelics.includes(a.id)).flatMap(a=>a.shards),miss=open.filter(s=>!state.inventory[s]),pool=miss.length?miss:open.length?open:Object.keys(FLORA),id=pool[Math.random()*pool.length|0];state.inventory[id]=(state.inventory[id]||0)+1;return ITEMS[id]}
+function check(){if(!F.claimed&&goals().every(g=>g[1]>=g[2])){F.claimed=true;state.dewdrops+=40;const it=gift();toast(`?? +40??<br>${pic(it,80).replace('style="','style="margin:auto;')}${loc(it.name)}`);burst()}
+ const i=RANKS.indexOf(getRank());if(F.rank<0)F.rank=i;if(i>F.rank){F.rank=i;state.dewdrops+=10;toast(`? ${loc(RANKS[i])}<br>+10??`);burst()}keep();bar()}
+
+/* ---------- HOOKS ---------- */
+let combo=0,last=0,batch=false;
+const H=harvestSelectedNode;harvestSelectedNode=function(){const n=getActiveNodes().find(x=>x.uid===state.selectedUid),b=state.harvestedIds.length;H();if(state.harvestedIds.length===b)return;
+ const it=ITEMS[n.itemId];combo=Date.now()-last<90000?Math.min(combo+1,5):1;last=Date.now();state.xp+=(combo-1)*5;F.q[0]++;F.pod++;
+ let m=`<img src="${ART_SRC[it.id]}" alt="" style="width:110px;height:110px;margin:auto">+ ${loc(it.name)}${combo>1?`<br>?? Combo x${combo}`:''}`;
+ if(!F.seen[it.id]){F.seen[it.id]=1;state.xp+=10;m+=`<br>?? ${FACTS[it.id]?FACTS[it.id][li()]:loc(it.use)}`}
+ if(F.pod>=5){F.pod=0;const g=gift();m+=`<br>?? ${T('Seed pod','Cosse','Samenkapsel')}: ${loc(g.name)}`}
+ toast(m);burst();saveState();updateHud();check()};
+const B=brewFromMortar;brewFromMortar=function(){const n=()=>Object.values(state.brewCounts).reduce((a,b)=>a+b,0),b=n();B();if(n()>b){F.q[1]++;burst();check()}};
+const inReach=()=>state.playerPos?getActiveNodes().filter(n=>haversineMeters(state.playerPos,n)<=getHarvestRadius()):[];
+function gatherAll(){for(const n of inReach()){state.selectedUid=n.uid;harvestSelectedNode()}}
+function sprout(){const p=state.playerPos;if(!p||inReach().length||(F.sp&&haversineMeters(F.sp,p)<60))return;F.sp={...p};const k=cellKeyFor(p.lat,p.lng);state.worldCells[k]=state.worldCells[k]||[];
+ for(let i=0;i<3;i++){const a=i*2.1+Math.random(),d=15+Math.random()*28;state.worldCells[k].push({uid:`new_${Date.now()}_${i}`,lat:p.lat+Math.cos(a)*d/111320,lng:p.lng+Math.sin(a)*d/(111320*Math.cos(p.lat*Math.PI/180)),itemId:pickItem(Math.random()).id,purity:90})}keep();renderNodeMarkers()}
+const U=updatePlayerLocation;updatePlayerLocation=function(...a){U(...a);sprout();check()};
+const O=openEntryModal;openEntryModal=function(id){O(id);const it=ITEMS[id],f=FACTS[id],a=ARTIFACTS.find(x=>x.id===it.relic);
+ document.getElementById('entry-body').insertAdjacentHTML('beforeend',`<div class="vr-row">?? ${f?f[li()]:`${T('Collect all 3 pieces of','Réunissez les 3 éclats :','Sammle alle 3 Teile:')} ${loc(a.name)} ? ${loc(a.perk)}`}</div>`)};
+function bar(){const e=document.getElementById('vr-bar');if(!e)return;const n=inReach().length;e.innerHTML=`<button onclick="quests()">?? ${goals().filter(g=>g[1]>=g[2]).length}/3 · ?? ${F.pod}/5</button><button onclick="ladder()">?? ${T('Ranks','Rangs','Ränge')}</button><button onclick="guide()">?</button>${n?`<button id="vr-all" onclick="gatherAll()">${T('Gather','Récolter','Sammeln')} ${n}</button>`:''}`}
+window.addEventListener('DOMContentLoaded',()=>{newDay();const d=document.createElement('div');d.id='vr-bar';document.querySelector('header').append(d);bar();sprout();setInterval(()=>{newDay();bar()},5000);if(!F.intro){F.intro=1;keep();guide()}});
+</script>
 </body>
 </html>
